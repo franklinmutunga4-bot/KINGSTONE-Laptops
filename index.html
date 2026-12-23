@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KINGSTONE — Laptop Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf2;--card:#fff;--ink:#101828;--mute:#5b6577;--blue:#2447f5;--night:#0c1330}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.5 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.05}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:99px;padding:10px 18px;background:var(--blue);color:#fff;font-weight:600;transition:.25s}
+button:hover{filter:brightness(1.15);transform:translateY(-2px)}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:12px 5vw;background:#e9edf2dd;backdrop-filter:blur(12px)}
+header b{font:800 24px 'Bricolage Grotesque';margin-right:auto}
+.ghost{background:var(--card);color:var(--ink)}
+.hero{background:radial-gradient(circle at 50% 100%,#2447f5,#0c1330 65%);color:#fff;text-align:center;padding:60px 5vw 0;overflow:hidden}
+.hero h1{font-size:clamp(40px,8vw,88px)}
+.hero p{margin:14px auto 22px;max-width:46ch;opacity:.85}
+.lap{width:min(560px,90%);margin:40px auto 0;perspective:1100px}
+.lid{aspect-ratio:16/10;border:10px solid #05070f;border-radius:18px 18px 0 0;background:#1a2560;transform-origin:bottom;animation:open 1.8s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+.base{height:18px;margin:0 -6%;background:linear-gradient(#e6e9f0,#8b93a5);border-radius:2px 2px 20px 20px}
+@keyframes open{from{transform:rotateX(-88deg)}}
+.ph{position:relative;display:grid;place-items:center;width:100%;height:100%;font-size:13px;color:#8791a8;text-align:center}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+main{max-width:1180px;margin:auto;padding:40px 20px 60px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.tools button{background:var(--card);color:var(--ink)}
+.tools button.on{background:var(--night);color:#fff}
+.tools input,.tools select{border:0;border-radius:99px;padding:10px 16px;background:var(--card)}
+.tools input{flex:1;min-width:180px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;animation:in .5s both;transition:box-shadow .3s,transform .3s}
+.card:hover{transform:translateY(-6px);box-shadow:0 22px 40px #101b4d2b}
+@keyframes in{from{opacity:0;transform:scale(.94)}}
+.pic{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#eef1f7}.pic>img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .65s ease}.pic>img.photo-fade{opacity:0}.ph img{transition:opacity .65s ease}
+.card h3{font-size:21px}
+.spec{color:var(--mute);font-size:14px;min-height:42px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts label{font-size:13px;color:var(--mute)}
+select{width:100%;padding:8px;border-radius:10px;border:1px solid #d3d9e4;background:#fff;color:var(--ink)}
+.buy{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.price{font:800 21px 'Bricolage Grotesque'}
+aside{position:fixed;z-index:9;top:0;right:0;bottom:0;width:min(400px,100%);background:#fff;padding:20px;display:flex;flex-direction:column;gap:12px;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+aside.open{transform:none;box-shadow:-20px 0 60px #0005}
+#items{flex:1;overflow:auto}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e5e9f0;font-size:14px}
+.row button{padding:2px 11px;background:var(--bg);color:var(--ink)}
+dialog{margin:auto;border:0;border-radius:22px;padding:26px;width:min(360px,92vw)}
+dialog::backdrop{background:#0c133099;backdrop-filter:blur(6px)}
+dialog input{width:100%;margin:7px 0;padding:12px;border:1px solid #d3d9e4;border-radius:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150px);visibility:hidden;background:var(--night);color:#fff;padding:12px 20px;border-radius:99px;z-index:12;transition:.35s}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+footer{background:var(--night);color:#cbd3ee;text-align:center;padding:30px}
+:focus-visible{outline:3px solid #7c93ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hero{padding-top:32px;padding-bottom:36px}
+#stage{height:clamp(480px,80vh,720px);margin:0 -5vw}
+#stage canvas{display:block;touch-action:pan-y;cursor:grab}
+#fname{margin-bottom:12px}
+.card.flash{outline:4px solid var(--blue);animation:none}
+.fly{position:fixed;z-index:20;width:18px;height:18px;border-radius:50%;background:var(--blue);pointer-events:none}
+.bar{display:flex;gap:8px;align-items:center}
+header{display:block;padding:10px 4vw}
+.logo{display:flex;gap:8px;align-items:center;margin-right:auto;text-decoration:none;color:var(--ink);font:800 22px 'Bricolage Grotesque'}
+.brand-name{display:inline-flex;align-items:center;letter-spacing:.02em}.power-o{width:1em;height:1em;display:inline-flex;align-items:center;justify-content:center;margin:0 .015em;vertical-align:-.08em}.power-o svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:is(header,.sub) button,.add{display:inline-flex;gap:6px;align-items:center;padding:9px 13px}
+nav.bar{margin-top:8px}#filterBtn{flex:none}
+#cats{display:flex;gap:6px;overflow-x:auto;padding:3px}
+#cats button{flex:none;background:#fff;color:var(--ink)}#cats button.on{background:var(--night);color:#fff}
+#q{width:100%;margin-top:8px;padding:10px 16px;border:0;border-radius:99px}
+[hidden]{display:none!important}
+#filters{flex-wrap:wrap;margin-top:8px;font-size:13px}#filters label{flex:1;min-width:150px}#filters input{width:100%}
+#shop{scroll-margin-top:130px}
+#more{width:min(520px,94vw)}#more .pic{margin:12px 0}
+.thumbs{display:flex;gap:6px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;margin:10px 0}th,td{text-align:left;padding:7px 0;border-bottom:1px solid #e5e9f0;font-size:14px}
+.wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;animation:bob 2.4s ease-in-out infinite}
+.wa::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #25d366;animation:ring 2s ease-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes ring{to{transform:scale(1.7);opacity:0}}
+.help{margin-top:48px}
+details{background:#fff;border-radius:14px;padding:14px 18px;margin-top:10px}summary{cursor:pointer;font-weight:600}details p{margin-top:8px;color:var(--mute)}
+#order label{display:block;font-size:13px;margin:6px 0}#order p{margin:8px 0}
+
+/* Responsive overflow protection */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:0}
+header,main,footer,.hero{max-width:100%;min-width:0}
+header .bar{min-width:0;max-width:100%;flex-wrap:wrap}
+.logo{min-width:0;max-width:100%;white-space:nowrap}
+.brand-name{min-width:0}
+nav.bar{width:100%;overflow:hidden}
+#cats{min-width:0;max-width:100%;flex:1 1 0}
+#stage{width:calc(100% + 10vw);max-width:100vw;min-width:0}
+#stage canvas{display:block;width:100%!important;max-width:100%;height:100%!important}
+main{width:100%;min-width:0}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));min-width:0}
+.card,.pic,.opts,.buy{min-width:0;max-width:100%}
+.card h3,.spec,footer,details p{overflow-wrap:anywhere}
+.opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts label{min-width:0}
+.opts select,select,input,button{max-width:100%}
+table{table-layout:fixed;overflow-wrap:anywhere}
+td,th{overflow-wrap:anywhere}
+#filters{min-width:0}
+#filters label{min-width:min(100%,150px)}
+aside{max-width:100vw;min-width:0}
+dialog{max-width:calc(100vw - 24px)}
+@media(max-width:600px){
+  header{padding:10px 4vw}
+  header .bar:first-child{gap:6px}
+  .logo{flex:1 1 100%;margin:0 0 4px;font-size:20px}
+  :is(header,.sub) button{flex:0 0 auto;padding:8px 11px}
+  nav.bar{gap:6px}
+  #filterBtn{padding:8px 10px}
+  #cats{overflow-x:auto;overscroll-behavior-x:contain}
+  .hero{padding-left:4vw;padding-right:4vw}
+  .hero h1{font-size:clamp(32px,9vw,48px);overflow-wrap:anywhere}
+  .hero p{max-width:34ch}
+  #stage{height:clamp(400px,70vh,600px);margin-left:-4vw;margin-right:-4vw;width:calc(100% + 8vw)}
+  main{padding:30px 14px 48px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .card{padding:12px}
+  .buy{gap:8px;flex-wrap:wrap}
+  .price{font-size:19px}
+  footer{padding:24px 14px}
+}
+
+
+/* Logo row stays; .sub slides up behind it (transform only, no jumping) */
+header{position:sticky;top:0;z-index:8;background:#e9edf2;backdrop-filter:none}
+.sub{position:sticky;top:var(--top,68px);z-index:7;background:#e9edf2;padding:0 4vw 10px;transition:transform .55s cubic-bezier(.34,1.3,.5,1)}
+.sub nav.bar{margin-top:0}
+.sub.away{transform:translateY(-100%);transition:transform .35s cubic-bezier(.6,0,.4,1)}
+header>.bar:first-child{flex-wrap:nowrap}
+header>.bar:first-child>.logo{flex:0 0 auto;margin:0 auto 0 0}
+.brand-name{background:linear-gradient(100deg,#101828 40%,#d9a520 48%,#c8102e 54%,#101828 62%) 100%/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.power-o svg{stroke:#c8102e}
+.arrive .brand-name{animation:shine 1.6s .2s ease both}
+@keyframes shine{from{background-position:0}to{background-position:100%}}
+.lights{position:absolute;left:0;right:0;top:100%;height:22px;display:flex;justify-content:space-around;pointer-events:none;border-top:2px solid #1d5c3a;transform-origin:top}
+.lights i{width:9px;height:13px;margin-top:2px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 10px 3px var(--c);animation:twinkle 1.8s ease-in-out infinite;animation-delay:calc(var(--n)*-.3s);transform-origin:top}
+.arrive .lights i{animation:twinkle 1.8s ease-in-out infinite,swing 1.4s ease-out;animation-delay:calc(var(--n)*-.3s),calc(var(--n)*.04s)}
+@keyframes twinkle{50%{opacity:.35}}
+@keyframes swing{20%{rotate:35deg}45%{rotate:-25deg}70%{rotate:12deg}}
+.flake{position:absolute;top:100%;color:#fff;text-shadow:0 0 6px #7aa7ff;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{translate:var(--x) 160px;rotate:220deg;opacity:0}}
+@media(prefers-reduced-motion:reduce){.flake{display:none}}
+.offers{position:relative;overflow:hidden;text-align:center;color:#fff;padding:56px 5vw 90px;background:radial-gradient(circle at 50% 0,#b3122f,#4a0716 75%)}
+.offers h2{font-size:clamp(38px,10vw,72px);text-shadow:0 0 22px #ffd9806e}
+.deals{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));max-width:900px;margin:26px auto}
+.deals article{background:#ffffff17;border:1px solid #ffffff40;border-radius:22px;padding:20px}.deals span{font-size:36px}
+.offers a{position:relative;display:inline-block;background:#ffc83d;color:#3a1200;font-weight:600;text-decoration:none;padding:12px 26px;border-radius:99px}
+.offers::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-38px;height:80px;border-radius:50%;background:#f4f8ff}
+.offers i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;pointer-events:none;animation:drift linear infinite paused}
+.offers.on i{animation-play-state:running}
+@keyframes drift{to{translate:30px 720px}}
+.alert{display:inline-block;margin:0 0 14px;padding:10px 18px;border-radius:99px;background:#ffc83d;color:#8b0018;font-weight:800;text-decoration:none;animation:alert 1.2s ease-in-out infinite}
+@keyframes alert{50%{scale:1.07}}
+.hero,.offers{position:relative}
+.hero{padding-bottom:90px}.offers{padding-bottom:120px}
+.hero::after,.offers::after{content:"";position:absolute;left:0;right:0;bottom:-1px;top:auto;height:80px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80' preserveAspectRatio='none'%3E%3Cpath fill='%23cfe0ff' d='M0 42Q50 5 110 34T230 30T330 24T400 30V80H0Z'/%3E%3Cpath fill='%23fff' d='M0 58Q40 28 95 48T200 46T300 44T400 46V80H0Z'/%3E%3C/svg%3E") center/100% 100%;pointer-events:none}
+.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card{cursor:pointer}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="bar"><a class="logo" href="#top"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2447f5"/><path d="M9 20l3-11h13l-3 11zM6 23h20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="brand-name">KINGST<span class="power-o" role="img" aria-label="O"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9" /><path d="M7.05 5.9a9 9 0 1 0 9.9 0" /></svg></span>NE</span></a>
+<button class="ghost" id="searchBtn" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
+<button class="ghost" id="userBtn" aria-label="Log in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span id="uname"></span></button>
+<button id="cartBtn" aria-label="Cart"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.4L20 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span id="count">0</span></button></div>
+</header>
+<div class="sub">
+<input id="q" placeholder="Search laptops" aria-label="Search laptops" hidden>
+<nav class="bar"><button class="ghost" id="filterBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter</button><div id="cats"></div></nav>
+<div id="filters" class="bar" hidden><label>Max price <b id="maxv"></b><input type="range" id="max" min="70000" max="250000" step="5000" value="250000"></label>
+<label>Screen<select id="screen"><option value="">Any size</option><option value="s">Under 15 inches</option><option value="l">15 inches and up</option></select></label>
+<label>Sort<select id="sort"><option value="">Featured</option><option value="1">Price: low to high</option><option value="-1">Price: high to low</option></select></label></div>
+</div>
+<section class="hero">
+<h1>Open something powerful</h1>
+<p>Swipe to spin the laptops. Tap one to open or close it.</p>
+<canvas class="snow" aria-hidden="true"></canvas>
+<div id="stage"></div>
+<a class="alert" href="#offers">🚨 OFFERS! OFFERS! ALERT! 🚨</a>
+<h2 id="fname" aria-live="polite">Loading</h2>
+<button id="see">Choose RAM and storage</button>
+</section>
+<main id="shop">
+<h2>Find your laptop</h2>
+
+<div class="grid" id="grid"></div>
+<section class="help"><h2>Before you buy</h2><details><summary>How ordering works</summary><p>Add laptops to your cart, tap Order on WhatsApp and send the message. We confirm stock and price before you pay.</p></details><details><summary>Delivery and pickup</summary><p>Pick up at our shop or have it delivered. The fee shows before you send your order. Delivery time: [add your days].</p></details><details><summary>Warranty</summary><p>[Add warranty length, what it covers and how to claim it.]</p></details><details><summary>Returns and refunds</summary><p>[Add how many days, the condition required and how refunds are paid.]</p></details><details><summary>Privacy policy</summary><p>Your order details are sent to us through WhatsApp and used to handle your order. Your cart and login name are saved in your own browser. To ask us to see or delete your details, contact us below.</p></details><details><summary>Contact us</summary><p>[Shop address]<br>[Phone number]<br>[Email]<br>[Opening hours]</p></details></section>
+</main>
+<section class="offers" id="offers">
+<canvas class="snow" aria-hidden="true"></canvas>
+<p class="alert">🚨 OFFERS! OFFERS! ALERT! 🚨</p>
+<h2>Let it snow ❄️</h2><p>Holiday treats with your new laptop</p>
+<div class="deals">
+<article><span>🎁</span><h3>Free gift wrapping</h3><p>Ready to place under the tree.</p></article>
+<article><span>🎒</span><h3>Free laptop sleeve</h3><p>With every laptop you order.</p></article>
+<article><span>⚙️</span><h3>Free setup</h3><p>Updates and basic software installed before pickup.</p></article>
+</div>
+<a href="#shop">Shop the offers</a>
+</section>
+<footer>KINGSTONE Laptops, Nairobi. Sample prices and specs. <br><small>Product photos are illustrative and sourced from <a href="https://unsplash.com/license" target="_blank" rel="noopener" style="color:inherit">Unsplash</a>; exact product images may differ.</small></footer>
+<aside id="cart" aria-label="Cart"><div class="buy"><h2>Your cart</h2><button class="ghost" id="close">Close</button></div><div id="items"></div><div class="buy"><span>Total</span><span class="price" id="total"></span></div><button id="checkout">Order on WhatsApp</button></aside>
+<dialog id="login"><form method="dialog" id="form"><h2>Log in</h2><input id="name" required placeholder="Your name"><input type="email" required placeholder="Email"><input type="password" required minlength="6" placeholder="Password (6+ characters)"><button>Log in</button> <button type="button" class="ghost" onclick="login.close()">Cancel</button></form></dialog>
+<div id="toast" role="status"></div>
+<dialog id="order"><form id="oform"><h2>Your order</h2>
+<input id="oname" required placeholder="Full name" aria-label="Full name">
+<input id="phone" type="tel" required pattern="(0|\+?254)[17][0-9]{8}" placeholder="Phone, e.g. 0712345678" aria-label="Phone">
+<label>Delivery<select id="area"></select></label>
+<input id="addr" placeholder="Estate, street or town" aria-label="Delivery location">
+<label>Payment<select id="pay"><option>M-Pesa on delivery or pickup</option><option>Cash on delivery or pickup</option></select></label>
+<p id="osum"></p><p><small>We use these details only to handle your order.</small></p>
+<button>Send on WhatsApp</button> <button type="button" class="ghost" onclick="order.close()">Cancel</button></form></dialog>
+<dialog id="more"><div id="info"></div><button id="addInfo">Add to cart</button> <button class="ghost" onclick="more.close()">Close</button></dialog>
+<a class="wa" href="https://wa.me/254700000000?text=Hello%20KINGSTONE%2C%20I%20am%20interested%20in%20a%20laptop" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="34" height="34"><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" d="M16 4a12 12 0 0 0-10.3 18L4 28l6.2-1.6A12 12 0 1 0 16 4z"/><path fill="#fff" d="M12 10c.6 0 1-.1 1.3.7l1.1 2.700-1.100 1.400c1.100 2.200 2.800 3.800 5 4.800l1.300-1.500 2.800 1.300c0 2-1.600 3-3 3-4.5 0-9.900-5.400-9.900-9.200 0-1.800 1.400-3.200 2.500-3.200z"/></svg></a>
+<script>
+// [brand, name, image file, base price KSh, description]
+const P=[
+['Apple','MacBook Air 13','macbook-air-13',145000,'Thin, silent and light with long battery life'],
+['Apple','MacBook Pro 14','macbook-pro-14',245000,'For video editing, design and heavy code'],
+['Lenovo','ThinkPad X1 Carbon','thinkpad-x1',165000,'Business laptop with a great keyboard'],
+['Lenovo','IdeaPad Slim 5','ideapad-slim-5',82000,'Everyday study and office work'],
+['HP','Spectre x360','hp-spectre',170000,'Folds into a tablet, premium build'],
+['HP','Pavilion 15','hp-pavilion',78000,'Big screen at a friendly price'],
+['Dell','XPS 13','dell-xps-13',160000,'Compact with a sharp display'],
+['Dell','Inspiron 15','dell-inspiron',72000,'Dependable for home and school'],
+['Asus','ROG Zephyrus G14','asus-rog',230000,'Small gaming machine with real power'],
+['Acer','Swift Go 14','acer-swift',88000,'Light, quick and good value'],
+['Microsoft','Surface Laptop','surface-laptop',155000,'Clean design with a touchscreen'],
+['MSI','Katana 15','msi-katana',140000,'Gaming and 3D work']];
+// Product photography: illustrative laptop photos hosted on Unsplash.
+// Confirm the exact model, colour and condition with the seller before ordering.
+const PHOTOS=[["MacBook-air13-1.jpeg","MacBook-air13-2.jpeg","MacBook-air13-3.jpeg"],["MacBook-14-pro-1.jpeg","MacBook-14-pro-2.jpeg","MacBook-14-pro-3.jpeg"],["Lenovo-ThinkPad-X1-Carbon-1.jpeg","Lenovo-ThinkPad-X1-Carbon-2.jpeg","Lenovo-ThinkPad-X1-Carbon-3.jpeg"],["Idea-Pad-slim-1.jpeg","Idea-Pad-slim-2.jpeg","Idea-Pad-slim-3.jpeg"],["Spectre-X360-1.jpeg","Spectre-X360-2.jpeg","Spectre-X360-3.jpeg"],["pavilion-15-1.jpeg","pavilion-15-2.jpeg","pavilion-15-3.jpeg"],["xps-13-1.jpeg","xps-13-2.jpeg","xps-13-3.jpeg"],["Inspiration15-1.jpeg","Inspiration15-2.jpeg","Inspiration15-3.jpeg"],["ROG-Zephyris-1.jpeg","ROG-Zephyris-2.jpeg","ROG-Zephyris-3.jpeg"],["Swift-Go-14-1.jpeg","Swift-Go-14-2.jpeg","Swift-Go-14-3.jpeg"],["Surface-Laptop-1.jpeg","Surface-Laptop-2.jpeg","Surface-Laptop-3.jpeg"],["Katana-15-1.jpeg","Katana-15-2.jpeg","Katana-15-3.jpeg"]];
+
+const RAM={'8GB':0,'16GB':12000,'32GB':32000},SSD={'256GB':0,'512GB':9000,'1TB':22000,'2TB':45000};
+const $=s=>document.querySelector(s),money=n=>'KSh '+n.toLocaleString('en-KE');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const picks={};
+let cart=load('cart',[]),user=load('user',''),cat='All',timer;
+function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
+const opts=o=>Object.keys(o).map(k=>`<option>${k}</option>`).join('');
+function cats(){$('#cats').innerHTML=['All',...new Set(P.map(p=>p[0]))].map(c=>`<button class="${c==cat?'on':''}" data-c="${c}">${c}</button>`).join('')}
+// screen inches, processor, graphics, weight (sample figures)
+const SPEC=[[13.6,'Apple M-series','Apple integrated','1.24 kg'],[14.2,'Apple M-series Pro','Apple integrated','1.6 kg'],[14,'Intel Core Ultra 7','Intel integrated','1.1 kg'],[14,'AMD Ryzen 5','AMD Radeon','1.5 kg'],[14,'Intel Core Ultra 7','Intel Arc','1.45 kg'],[15.6,'Intel Core i5','Intel Iris Xe','1.75 kg'],[13.4,'Intel Core Ultra 7','Intel Arc','1.2 kg'],[15.6,'Intel Core i5','Intel integrated','1.65 kg'],[14,'AMD Ryzen 9','NVIDIA GeForce RTX','1.6 kg'],[14,'Intel Core Ultra 5','Intel Arc','1.3 kg'],[13.8,'Snapdragon X','Qualcomm Adreno','1.34 kg'],[15.6,'Intel Core i7','NVIDIA GeForce RTX','2.25 kg']];
+// Rotate each laptop's three real product photos every five seconds.
+function rotateProductPhotos(){
+ if(document.hidden||document.documentElement.classList.contains('scrolling'))return;
+ const seen=[...document.querySelectorAll($('#more').open?'#big':'.card .pic img[data-product-index]')].filter(m=>{const r=m.parentNode.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
+ if(!seen.length)return;
+ [seen[turn++%seen.length]].forEach(img=>{
+  if(img.dataset.busy==='1')return;
+  const i=Number(img.dataset.productIndex),next=(Number(img.dataset.photoIndex||0)+1)%PHOTOS[i].length;
+  img.dataset.busy='1';img.classList.add('photo-fade');
+  setTimeout(()=>{
+   img.dataset.busy='0';
+   if(Number(img.dataset.photoIndex||0)==(next+PHOTOS[i].length-1)%PHOTOS[i].length)showPhoto(img,next);
+   else img.classList.remove('photo-fade');
+  },650);
+ });
+}
+function showPhoto(img,k){
+ img.onload=()=>{img.style.display='';img.classList.remove('photo-fade')};
+ img.onerror=()=>{img.style.display='none';img.classList.remove('photo-fade')};
+ img.dataset.photoIndex=k;img.src=PHOTOS[img.dataset.productIndex][k];
+}
+let turn=0;
+setInterval(rotateProductPhotos,2000);
+function grid(){
+const max=+$('#max').value,size=$('#screen').value;$('#maxv').textContent=money(max);
+let list=P.map((p,i)=>[...p,i]).filter(p=>(cat=='All'||p[0]==cat)&&p[1].toLowerCase().includes($('#q').value.toLowerCase())&&p[3]<=max&&(!size||(SPEC[p[5]][0]>=15)==(size=='l')));
+const s=+$('#sort').value;if(s)list.sort((a,b)=>(a[3]-b[3])*s);
+$('#grid').innerHTML=list.map(([b,n,img,price,d,i])=>`<article class="card" data-i="${i}">
+<div class="pic"><img data-product-index="${i}" data-photo-index="0" src="${PHOTOS[i][0]}" alt="${n} product photo" loading="lazy" onerror="this.style.display=\'none\'"></div>
+<h3>${n}</h3><p class="spec">${d}</p>
+<div class="opts"><label>RAM<select class="ram">${opts(RAM)}</select></label><label>Storage<select class="ssd">${opts(SSD)}</select></label></div>
+<button class="ghost view">View specs and photos</button>
+<div class="buy"><span class="price">${money(price)}</span><button class="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.4L20 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M13 9v5M10.500 11.500h5"/></svg>Add to cart</button></div></article>`).join('')||'<p>No laptop matches. Raise the max price or choose All.</p>';
+document.querySelectorAll('.card').forEach(c=>{const k=picks[c.dataset.i];if(k){c.querySelector('.ram').value=k[0];c.querySelector('.ssd').value=k[1];c.querySelector('.price').textContent=money(price(c))}})}
+function details(c){
+const i=+c.dataset.i,[b,n,img,,d]=P[i],[sc,cpu,gpu,kg]=SPEC[i],r=c.querySelector('.ram').value,s=c.querySelector('.ssd').value;
+const src=PHOTOS[i];
+$('#info').innerHTML=`<h2>${n}</h2><div class="pic"><div class="ph"><img id="big" data-product-index="${i}" data-photo-index="0" src="${src[0]}" alt="${n} product photo" onerror="this.style.display=\'none\'"></div></div>
+<div class="thumbs">${src.map((u,k)=>`<button class="ghost" data-src="${u}">Photo ${k+1}</button>`).join('')}</div><p>${d}</p>
+<table>${[['Brand',b],['Screen',sc+' inches'],['Processor',cpu],['Graphics',gpu],['RAM',r],['Storage',s],['Weight',kg]].map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>
+<p class="price">${money(price(c))}</p>`;
+$('#addInfo').onclick=()=>{$('#more').close();c.querySelector('.add').click()};$('#more').showModal()}
+function draw(){
+$('#count').textContent=cart.reduce((a,x)=>a+x.q,0);
+$('#total').textContent=money(cart.reduce((a,x)=>a+x.q*x.price,0));
+$('#items').innerHTML=cart.map((x,i)=>`<div class="row"><div><b>${x.n}</b><br>${x.r} RAM, ${x.s}<br>${money(x.price)}</div><div><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button> ${x.q} <button data-i="${i}" data-d="1" aria-label="Add one">+</button></div></div>`).join('')||'<p>Your cart is empty. Add a laptop to start.</p>';
+$('#uname').textContent=user;$('#userBtn').setAttribute('aria-label',user?'Log out':'Log in');save('cart',cart)}
+const price=c=>P[c.dataset.i][3]+RAM[c.querySelector('.ram').value]+SSD[c.querySelector('.ssd').value];
+const toShop=()=>$('#shop').scrollIntoView({behavior:'smooth'});
+$('#cats').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;cats();grid();toShop()}};
+$('#searchBtn').onclick=()=>{const q=$('#q');q.hidden=!q.hidden;if(q.hidden){q.value='';grid()}else{q.focus();toShop()}};
+$('#filterBtn').onclick=()=>$('#filters').hidden=!$('#filters').hidden;
+$('#max').oninput=$('#screen').onchange=grid;
+$('#info').onclick=e=>{const u=e.target.dataset.src;if(u)showPhoto($('#big'),PHOTOS[$('#big').dataset.productIndex].indexOf(u))};
+$('#q').oninput=grid;$('#sort').onchange=grid;
+$('#grid').onchange=e=>{const c=e.target.closest('.card');c.querySelector('.price').textContent=money(price(c));picks[c.dataset.i]=[c.querySelector('.ram').value,c.querySelector('.ssd').value]};
+$('#grid').onclick=e=>{const card=e.target.closest('.card');if(!card)return;if(!e.target.closest('.add,select,label'))return details(card);if(!e.target.closest('.add'))return;const c=e.target.closest('.card'),n=P[c.dataset.i][1],r=c.querySelector('.ram').value,s=c.querySelector('.ssd').value;
+const x=cart.find(x=>x.n==n&&x.r==r&&x.s==s);x?x.q++:cart.push({n,r,s,q:1,price:price(c)});draw();toast(n+' added to cart')};
+$('#items').onclick=e=>{const {i,d}=e.target.dataset;if(!d)return;cart[i].q+=+d;if(!cart[i].q)cart.splice(i,1);draw()};
+$('#cartBtn').onclick=()=>$('#cart').classList.add('open');
+$('#close').onclick=()=>$('#cart').classList.remove('open');
+$('#userBtn').onclick=()=>{if(user){user='';save('user','');draw();toast('Logged out')}else $('#login').showModal()};
+$('#form').onsubmit=()=>{user=$('#name').value.trim()||'friend';save('user',user);draw();toast('Welcome, '+user)};
+// EDIT THESE: your WhatsApp number and delivery fees (KSh)
+const SHOP_PHONE='254700000000',FEES={'Pick up at shop':0,'Delivery within Nairobi':300,'Delivery outside Nairobi':600};
+$('#area').innerHTML=Object.keys(FEES).map(k=>`<option>${k}</option>`).join('');
+const sum=()=>cart.reduce((a,x)=>a+x.q*x.price,0);
+const showSum=()=>$('#osum').textContent=`Laptops ${money(sum())} + delivery ${money(FEES[$('#area').value])} = ${money(sum()+FEES[$('#area').value])}`;
+$('#area').onchange=()=>{showSum();$('#addr').required=$('#area').value!='Pick up at shop';$('#addr').setCustomValidity('')};
+$('#addr').oninput=()=>$('#addr').setCustomValidity('');
+$('#checkout').onclick=()=>{if(!cart.length)return toast('Your cart is empty');$('#cart').classList.remove('open');$('#oname').value=$('#oname').value||user;showSum();$('#order').showModal()};
+$('#oform').onsubmit=e=>{e.preventDefault();const area=$('#area').value;
+if(area!='Pick up at shop'&&!$('#addr').value.trim()){$('#addr').setCustomValidity('Add your delivery location');return $('#addr').reportValidity()}
+const msg=['Hello KINGSTONE, I would like to order:',...cart.map(x=>`${x.q} x ${x.n}, ${x.r} RAM, ${x.s}: ${money(x.q*x.price)}`),
+`${area}: ${money(FEES[area])}`,`Total: ${money(sum()+FEES[area])}`,`Payment: ${$('#pay').value}`,
+`Name: ${$('#oname').value.trim()}`,`Phone: ${$('#phone').value.trim()}`,`Location: ${$('#addr').value.trim()||'-'}`].join('\n');
+window.open(`https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent(msg)}`,'_blank');$('#order').close();toast('Press send in WhatsApp to place your order')};
+cats();grid();draw();
+</script>
+<script src="three_min.js"></script>
+<script>
+(()=>{
+const stage=document.getElementById('stage'),label=document.getElementById('fname');
+if(!window.THREE){label.textContent='Put three_min.js in the same folder, then reload.';return}
+const PI=Math.PI,R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
+stage.appendChild(R.domElement);
+const world=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,1,200);
+const room=new THREE.Scene();
+const box=(geo,v,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:new THREE.Color(v,v,v),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m)};
+box(new THREE.SphereGeometry(30,24,16),.22,0,0,0);
+[[14,7,1.7,0,12,5],[4,14,1.3,-13,4,2],[3,14,.8,13,4,-4],[16,3,1,0,3,-14],[12,4,.5,0,-10,6]].forEach(([w,h,v,x,y,z])=>box(new THREE.PlaneGeometry(w,h),v,x,y,z));
+world.environment=new THREE.PMREMGenerator(R).fromScene(room,.03).texture;
+const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(2,5,3);world.add(sun,new THREE.HemisphereLight(0xeef4ff,0x252b36,.3));
+function mac(){const scene=new THREE.Group();
+const mat=(c,metalness,roughness)=>new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),metalness,roughness});
+const alu=mat(0xc3c7ce,1,.34),pad=mat(0xb2b7bf,1,.2),well=mat(0x121317,.3,.55),cap=mat(0x1b1c20,.1,.45),black=mat(0x050506,.5,.14),rubber=mat(0x25262a,0,.9);
+
+const add=(p,m,x,y,z)=>{m.position.set(x,y,z);p.add(m);return m};
+const mesh=(g,m)=>new THREE.Mesh(g,m);
+function slab(w,d,h,r,m,b){ // rounded, bevelled plate
+  const s=new THREE.Shape(),x=-w/2,y=-d/2;
+  s.moveTo(x+r,y);s.lineTo(-x-r,y);s.quadraticCurveTo(-x,y,-x,y+r);
+  s.lineTo(-x,-y-r);s.quadraticCurveTo(-x,-y,-x-r,-y);
+  s.lineTo(x+r,-y);s.quadraticCurveTo(x,-y,x,-y-r);
+  s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:4,curveSegments:10});
+  g.rotateX(-PI/2);g.translate(0,b-h/2,0);
+  return mesh(g,m);
+}
+function tex(w,h,draw){
+  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;
+}
+function flat(w,h,map,up,extra){
+  const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,...extra}));
+  m.rotation.x=up?-PI/2:PI/2;return m;
+}
+
+/* base */
+const laptop=new THREE.Group();scene.add(laptop);
+add(laptop,slab(3.2,2.2,.11,.14,alu,.022),0,0,0);
+add(laptop,slab(2.76,1.09,.004,.05,well,.001),0,.0555,-.347);
+add(laptop,slab(1.32,.73,.004,.06,pad,.001),0,.0555,.65);
+add(laptop,flat(2.5,.1,tex(1024,40,g=>{g.fillStyle='#15171b';for(let y=8,n=0;y<36;y+=10,n++)for(let x=6+n%2*5;x<1024;x+=10){g.beginPath();g.arc(x,y,2.7,0,7);g.fill()}}),true),0,.0558,-.97);
+
+const u=2.66/14.5;let z=-.86;
+['esc:1.5 F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ⏻',
+'` 1 2 3 4 5 6 7 8 9 0 - = delete:1.5',
+'tab:1.5 Q W E R T Y U I O P [ ] \\',
+"caps:1.75 A S D F G H J K L ; ' enter:1.75",
+'shift:2.25 Z X C V B N M , . / shift:2.25',
+'fn ctrl alt:1.25 ◆:1.25 _:5 ◆ alt ◀ ▲▼ ▶'].forEach((row,i)=>{
+  const d=i?.183:.11;let x=-1.33;
+  row.split(' ').forEach(k=>{
+    const [t,n=1]=k.split(':'),w=n*u,kw=w-.022,kd=d-.022,cx=x+w/2,cz=z+d/2;
+    add(laptop,slab(kw,kd,.012,.018,cap,.003),cx,.057,cz);
+    if(t!=='_')add(laptop,flat(kw,kd,tex(Math.round(kw*700),Math.round(kd*700),(g,W,H)=>{
+      g.fillStyle='#e3e7f0';g.textAlign='center';g.textBaseline='middle';
+      g.font=`500 ${Math.min(t.length>1?26:40,H*.62)}px system-ui`;g.fillText(t,W/2,H/2)}),true),cx,.0636,cz);
+    x+=w;
+  });
+  z+=d;
+});
+
+// side ports, rubber feet, bottom vents
+[[-1,-.75,.15],[-1,-.54,.09],[-1,-.39,.09],[1,-.7,.15],[1,-.48,.09]].forEach(([s,pz,l])=>add(laptop,mesh(new THREE.BoxGeometry(.006,.032,l),black),s*1.599,0,pz));
+for(const x of[-1.32,1.32])for(const fz of[-.83,.83])add(laptop,mesh(new THREE.CylinderGeometry(.075,.085,.016,32),rubber),x,-.061,fz);
+for(let i=0;i<5;i++)add(laptop,mesh(new THREE.BoxGeometry(1.5,.004,.02),black),0,-.0555,-.85+i*.065);
+add(laptop,mesh(new THREE.CylinderGeometry(.032,.032,2.5,24),black),0,.063,-1.07).rotation.z=PI/2;
+
+/* lid */
+const lid=add(laptop,new THREE.Group(),0,.095,-1.08);
+add(lid,slab(3.2,2.2,.055,.14,alu,.014),0,0,1.1);
+add(lid,slab(3.13,2.13,.002,.11,black,.0005),0,-.028,1.1);
+
+const wall=tex(1500,965,()=>{});
+function paint(){
+  const c=wall.image,g=c.getContext('2d'),w=c.width,h=c.height,now=new Date();
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#0a0f2e');bg.addColorStop(.55,'#22367f');bg.addColorStop(1,'#0e8a8f');
+  g.globalAlpha=1;g.fillStyle=bg;g.fillRect(0,0,w,h);
+  [['#7b5cff',.62],['#ff6f61',.76],['#ffb347',.9]].forEach(([col,y])=>{
+    g.fillStyle=col;g.globalAlpha=.65;g.beginPath();g.moveTo(0,h*y);
+    g.bezierCurveTo(w*.3,h*(y-.3),w*.65,h*(y+.22),w,h*(y-.2));g.lineTo(w,h);g.lineTo(0,h);g.fill()});
+  g.globalAlpha=1;g.fillStyle='#fff';g.textAlign='center';
+  g.font='200 200px system-ui';g.fillText(now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),w/2,350);
+  g.font='400 42px system-ui';g.fillText(now.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'}),w/2,430);
+  wall.needsUpdate=true;
+}
+paint();setInterval(paint,15000);
+const screen=add(lid,flat(3.03,1.95,wall,false,{transparent:false,depthWrite:true}),0,-.0297,1.125);
+add(lid,mesh(new THREE.SphereGeometry(.016,16,12),mat(0x243a63,.8,.1)),0,-.029,2.132).scale.y=.2;
+add(lid,flat(.75,.07,tex(750,70,g=>{g.fillStyle='#9ba1ad';g.font='500 38px -apple-system,BlinkMacSystemFont,system-ui,sans-serif';g.textAlign='center';g.fillText('MacBook Pro',375,50)}),false),0,-.0298,.092);
+const glare=add(lid,mesh(new THREE.PlaneGeometry(3.13,2.13),new THREE.MeshStandardMaterial({color:0,roughness:.08,metalness:0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})),0,-.0302,1.1);
+glare.rotation.x=PI/2;glare.renderOrder=2;
+
+// Apple logo on the back of the lid
+const emblem=add(lid,flat(.46,.46,tex(256,256,g=>{
+  g.fillStyle='#f4f6fa';
+  g.save();
+  g.translate(128,128);
+  g.scale(0.62,-0.62);
+  g.translate(-128,-128);
+  const applePath=new Path2D('M213.803 167.03c-.442 47.58 41.74 63.413 42.197 63.615-.35 1.116-6.599 22.563-21.757 44.712-13.104 19.153-26.705 38.235-48.13 38.63-21.05.388-27.82-12.483-51.888-12.483-24.061 0-31.582 12.088-51.51 12.871-20.68.783-36.428-20.71-49.64-39.793-27-39.033-47.633-110.3-19.928-158.406 13.763-23.89 38.36-39.017 65.056-39.405 20.307-.387 39.475 13.662 51.889 13.662 12.406 0 35.699-16.895 60.186-14.414 10.25.427 39.026 4.14 57.503 31.186-1.49.923-34.335 20.044-33.978 59.822M174.24 50.199c10.98-13.29 18.369-31.79 16.353-50.199-15.826.636-34.962 10.546-46.314 23.828-10.173 11.763-19.082 30.589-16.678 48.633 17.64 1.365 35.66-8.964 46.64-22.262');
+  g.fill(applePath);
+  g.restore();
+}),true),0,.0292,1.1);
+
+// soft contact shadow
+add(scene,flat(4.8,3.5,tex(256,256,g=>{const s=g.createRadialGradient(128,128,20,128,128,128);s.addColorStop(0,'rgba(0,0,0,.6)');s.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=s;g.fillRect(0,0,256,256)}),true),0,-.1,0);
+
+
+return{g:scene,lid,screen}}
+function think(){const scene=new THREE.Group();
+const mat=(c,metalness,roughness)=>new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),metalness,roughness});
+const add=(p,m,x,y,z)=>{m.position.set(x,y,z);p.add(m);return m};
+const mesh=(g,m)=>new THREE.Mesh(g,m);
+
+function slab(w,d,h,r,m,b){
+  const s=new THREE.Shape(),x=-w/2,y=-d/2;
+  s.moveTo(x+r,y);s.lineTo(-x-r,y);s.quadraticCurveTo(-x,y,-x,y+r);
+  s.lineTo(-x,-y-r);s.quadraticCurveTo(-x,-y,-x-r,-y);
+  s.lineTo(x+r,-y);s.quadraticCurveTo(x,-y,x,-y-r);
+  s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:4,curveSegments:10});
+  g.rotateX(-PI/2);g.translate(0,b-h/2,0);
+  return mesh(g,m);
+}
+function tex(w,h,draw){
+  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;
+}
+function flat(w,h,map,up,extra){
+  const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,...extra}));
+  m.rotation.x=up?-PI/2:PI/2;return m;
+}
+
+// Carbon-fiber weave bump & color tint
+const carbonMap=tex(256,256,(g,w,h)=>{
+  g.fillStyle='#191c22';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){
+    const diag=((x+y)/8)%2===0;
+    g.fillStyle=diag?'#232730':'#14171c';
+    g.fillRect(x,y,4,4);
+    g.fillStyle=diag?'#14171c':'#232730';
+    g.fillRect(x+4,y+4,4,4);
+  }
+});
+carbonMap.wrapS=carbonMap.wrapT=THREE.RepeatWrapping;carbonMap.repeat.set(14,10);
+
+const carbon=new THREE.MeshStandardMaterial({
+  color:new THREE.Color(0x1b1e24).convertSRGBToLinear(),
+  map:carbonMap,bumpMap:carbonMap,bumpScale:.004,
+  metalness:.28,roughness:.56
+});
+const deck=mat(0x15171c,.22,.62);
+const cap=mat(0x121418,.12,.52);
+const padMat=mat(0x1a1d23,.25,.42);
+const redPoint=mat(0xdc1e28,.08,.48);
+const black=mat(0x050608,.5,.2);
+const portMetal=mat(0x6e7580,.85,.35);
+const rubber=mat(0x1e2024,0,.92);
+
+/* base */
+const laptop=new THREE.Group();scene.add(laptop);
+add(laptop,slab(3.2,2.16,.105,.1,carbon,.018),0,0,0);
+add(laptop,slab(2.86,1.06,.004,.04,deck,.001),0,.053,-.34);
+
+// TrackPad + 3 physical TrackPoint buttons + red pinstripe
+add(laptop,slab(1.16,.62,.004,.03,padMat,.001),0,.0535,.69);
+add(laptop,mesh(new THREE.BoxGeometry(1.16,.004,.012),redPoint),0,.0558,.378);
+[-.39,0,.39].forEach((bx,i)=>{
+  const bw=i===1?.32:.38;
+  add(laptop,slab(bw,.11,.005,.02,cap,.001),bx,.054,.315);
+});
+
+// Keyboard + iconic red TrackPoint nub between G, H, B
+const u=2.66/14.5;let z=-.84;
+['esc:1.5 F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 ⏻',
+'` 1 2 3 4 5 6 7 8 9 0 - = delete:1.5',
+'tab:1.5 Q W E R T Y U I O P [ ] \\',
+"caps:1.75 A S D F G H J K L ; ' enter:1.75",
+'shift:2.25 Z X C V B N M , . / shift:2.25',
+'fn ctrl alt:1.25 ◆:1.25 _:5 ◆ alt ◀ ▲▼ ▶'].forEach((row,i)=>{
+  const d=i?.178:.105;let x=-1.33;
+  row.split(' ').forEach(k=>{
+    const [t,n=1]=k.split(':'),w=n*u,kw=w-.024,kd=d-.024,cx=x+w/2,cz=z+d/2;
+    add(laptop,slab(kw,kd,.011,.016,cap,.0025),cx,.055,cz);
+    if(t!=='_')add(laptop,flat(kw,kd,tex(Math.round(kw*650),Math.round(kd*650),(g,W,H)=>{
+      g.fillStyle='#dce1eb';g.textAlign='center';g.textBaseline='middle';
+      g.font=`500 ${Math.min(t.length>1?24:38,H*.6)}px system-ui`;g.fillText(t,W/2,H/2)}),true),cx,.0612,cz);
+    x+=w;
+  });
+  z+=d;
+});
+// Red TrackPoint button
+const trackpoint=add(laptop,mesh(new THREE.CylinderGeometry(.032,.038,.024,24),redPoint),.02,.068,-.375);
+
+// All ports along left (-X) and right (+X) edges
+// Left: 2x USB-C/Thunderbolt 4, USB-A, HDMI
+[
+  [-.82,.095,.034,portMetal],
+  [-.62,.095,.034,portMetal],
+  [-.36,.15,.038,black],
+  [-.06,.13,.026,portMetal]
+].forEach(([pz,l,h,m])=>add(laptop,mesh(new THREE.BoxGeometry(.012,h,l),m),-1.596,0,pz));
+
+// Right: Nano Security slot, USB-A, Audio jack
+[
+  [-.78,.06,.022,black],
+  [-.38,.15,.038,black],
+  [.26,.042,.042,portMetal]
+].forEach(([pz,l,h,m])=>add(laptop,mesh(new THREE.BoxGeometry(.012,h,l),m),1.596,0,pz));
+
+// Rubber feet & rear hinge
+for(const x of[-1.32,1.32])for(const fz of[-.82,.82])add(laptop,mesh(new THREE.CylinderGeometry(.075,.085,.014,32),rubber),x,-.058,fz);
+add(laptop,mesh(new THREE.CylinderGeometry(.03,.03,2.6,24),black),0,.056,-1.05).rotation.z=PI/2;
+
+/* lid */
+const lid=add(laptop,new THREE.Group(),0,.088,-1.06);
+add(lid,slab(3.2,2.16,.048,.1,carbon,.012),0,0,1.08);
+add(lid,slab(3.13,2.09,.002,.08,black,.0005),0,-.0245,1.08);
+
+const wall=tex(1500,965,()=>{});
+function paint(){
+  const c=wall.image,g=c.getContext('2d'),w=c.width,h=c.height,now=new Date();
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#0b1024');bg.addColorStop(.55,'#1e2f63');bg.addColorStop(1,'#144e66');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.fillStyle='#e11d2a';g.globalAlpha=.22;g.beginPath();g.arc(w*.78,h*.28,320,0,7);g.fill();
+  g.globalAlpha=1;g.fillStyle='#fff';g.textAlign='center';
+  g.font='200 190px system-ui';g.fillText(now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),w/2,360);
+  g.font='400 40px system-ui';g.fillText(now.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'}),w/2,435);
+  wall.needsUpdate=true;
+}
+paint();setInterval(paint,15000);
+const screen=add(lid,flat(3.03,1.92,wall,false,{transparent:false,depthWrite:true}),0,-.026,1.105);
+
+// ThinkPad + red LED dot on lid exterior (upright relative to lid top)
+const tpBadge=add(lid,flat(.78,.22,tex(512,144,(g,w,h)=>{
+  g.fillStyle='#dce1eb';g.font='700 68px system-ui,sans-serif';g.textBaseline='middle';
+  g.fillText('ThinkPad',24,h/2+4);
+  g.fillStyle='#e11d2a';g.beginPath();g.arc(388,h/2+14,12,0,7);g.fill();
+}),true),-1.06,.0252,1.62);
+tpBadge.rotation.z=PI;
+
+// Lenovo badge on lid exterior
+const lenovoBadge=add(lid,flat(.56,.16,tex(360,104,(g,w,h)=>{
+  g.fillStyle='#9aa2b0';g.font='600 54px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText('Lenovo',w/2,h/2+2);
+}),true),1.15,.0252,.42);
+lenovoBadge.rotation.z=PI;
+
+// soft contact shadow
+add(scene,flat(4.8,3.5,tex(256,256,g=>{const s=g.createRadialGradient(128,128,20,128,128,128);s.addColorStop(0,'rgba(0,0,0,.62)');s.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=s;g.fillRect(0,0,256,256)}),true),0,-.095,0);
+
+
+return{g:scene,lid,screen}}
+function hp(){const scene=new THREE.Group();
+/* ---------- Helpers ---------- */
+const add=(p,m,x,y,z)=>{m.position.set(x,y,z);p.add(m);return m};
+const mesh=(g,m)=>new THREE.Mesh(g,m);
+const mat=(c,metalness,roughness,extra)=>new THREE.MeshStandardMaterial({
+  color:new THREE.Color(c).convertSRGBToLinear(),metalness,roughness,...extra
+});
+
+function slab(w,d,h,r,m,b){
+  const s=new THREE.Shape(),x=-w/2,y=-d/2;
+  s.moveTo(x+r,y);s.lineTo(-x-r,y);s.quadraticCurveTo(-x,y,-x,y+r);
+  s.lineTo(-x,-y-r);s.quadraticCurveTo(-x,-y,-x-r,-y);
+  s.lineTo(x+r,-y);s.quadraticCurveTo(x,-y,x,-y-r);
+  s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  const g=new THREE.ExtrudeGeometry(s,{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:4,curveSegments:12});
+  g.rotateX(-PI/2);g.translate(0,b-h/2,0);
+  return mesh(g,m);
+}
+function tex(w,h,draw){
+  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;
+}
+function flat(w,h,map,up,extra){
+  const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,...extra}));
+  m.rotation.x=up?-PI/2:PI/2;return m;
+}
+
+/* ---------- Brushed Silver & Ceramic White Materials ---------- */
+const brushedTex=tex(256,256,g=>{
+  g.fillStyle='#c9cfd8';g.fillRect(0,0,256,256);
+  for(let y=0;y<256;y++){
+    const v=192+Math.floor(Math.random()*28);
+    g.fillStyle=`rgba(${v},${v+3},${v+7},0.35)`;
+    g.fillRect(0,y,256,1);
+  }
+});
+brushedTex.wrapS=brushedTex.wrapT=THREE.RepeatWrapping;brushedTex.repeat.set(6,4);
+
+const silverBody=new THREE.MeshStandardMaterial({
+  color:new THREE.Color(0xc8ced6).convertSRGBToLinear(),
+  map:brushedTex,bumpMap:brushedTex,bumpScale:.0025,
+  metalness:.88,roughness:.30,envMapIntensity:1.2
+});
+const ceramicWhite=mat(0xeef1f5,.08,.28,{envMapIntensity:1.05});
+const keyWhite=mat(0xf5f7fa,.05,.38);
+const wellWhite=mat(0xdce1e8,.12,.45);
+const padGlass=mat(0xd3d9e2,.25,.22,{envMapIntensity:1.15});
+const chromeLogo=mat(0xe8edf5,1,.08,{envMapIntensity:1.6});
+const hingeSilver=mat(0x9ea6b2,.9,.24,{envMapIntensity:1.3});
+const blackCavity=mat(0x06080b,.2,.85);
+const bezelDark=mat(0x11141a,.2,.22);
+const portSteel=mat(0x7c8490,.92,.25,{envMapIntensity:1.25});
+const usbBlue=mat(0x0078b8,.25,.38);
+const rubberFoot=mat(0x969ea8,0,.9);
+const lensGlass=mat(0x122640,.92,.06);
+
+/* ---------- Base Chassis (Big 16" Form Factor) ---------- */
+const W=3.65, D=2.36; // Wider, bigger 16-inch footprint
+const laptop=new THREE.Group();
+scene.add(laptop);
+
+// Lower brushed silver unibody shell
+add(laptop,slab(W,D,.105,.12,silverBody,.02),0,-.006,0);
+// Top ceramic white deck plate
+add(laptop,slab(W-.04,D-.04,.014,.105,ceramicWhite,.004),0,.048,0);
+// Recessed keyboard well
+add(laptop,slab(3.26,1.1,.004,.04,wellWhite,.001),0,.054,-.31);
+
+// Top Bang & Olufsen geometric speaker bar
+const grilleTex=tex(1024,48,g=>{
+  g.fillStyle='#969ea8';
+  for(let y=8;y<44;y+=10){
+    for(let x=10+(y%20===8?0:5);x<1014;x+=12){
+      g.beginPath();g.arc(x,y,2.8,0,7);g.fill();
+    }
+  }
+});
+add(laptop,flat(3.16,.13,grilleTex,true),0,.0555,-.98);
+
+// Bang & Olufsen subtle laser-etched text
+add(laptop,flat(.56,.055,tex(560,55,g=>{
+  g.fillStyle='#7c8594';g.font='600 28px system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+  g.fillText('BANG & OLUFSEN',548,28);
+}),true),1.32,.0558,.96);
+
+// Wide precision glass TrackPad with chamfered chrome rim
+add(laptop,slab(1.44,.72,.004,.035,chromeLogo,.001),-.18,.0545,.66);
+add(laptop,slab(1.41,.69,.004,.03,padGlass,.001),-.18,.055,.66);
+
+// Full-size White Keyboard + Right Numpad
+const kbLabels=[];
+const u=3.16/18.0;let z=-.81;
+[
+  'esc:1.2 F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 prt del home pgup',
+  '` 1 2 3 4 5 6 7 8 9 0 - = bksp:1.6 _:.15 num / * -',
+  'tab:1.4 Q W E R T Y U I O P [ ] \\ _:.15 7 8 9 +',
+  "caps:1.65 A S D F G H J K L ; ' enter:1.65 _:.15 4 5 6 _:.1",
+  'shift:2.1 Z X C V B N M , . / shift:1.95 _:.15 1 2 3 ent',
+  'ctrl fn ◆ alt space:4.7 alt ctrl ◀ ▲▼ ▶ _:.15 0:2 . _:.1'
+].forEach((row,i)=>{
+  const d=i?.178:.106;let x=-1.58;
+  row.split(' ').forEach(k=>{
+    const [t,n=1]=k.split(':'),w=Number(n)*u;
+    if(t==='_'){x+=w;return;}
+    const kw=w-.022,kd=d-.022,cx=x+w/2,cz=z+d/2;
+    add(laptop,slab(kw,kd,.012,.016,keyWhite,.0025),cx,.056,cz);
+    if(t!=='space'){
+      const lbl=add(laptop,flat(kw,kd,tex(Math.round(kw*650),Math.round(kd*650),(g,W2,H2)=>{
+        g.fillStyle='#2a303a';g.textAlign='center';g.textBaseline='middle';
+        g.font=`600 ${Math.min(t.length>2?19:t.length>1?23:36,H2*.56)}px system-ui`;
+        g.fillText(t,W2/2,H2/2);
+      }),true),cx,.0626,cz);
+      kbLabels.push(lbl);
+    }
+    x+=w;
+  });
+  z+=d;
+});
+
+// Thin crisp silver lift-lip at front edge
+add(laptop,mesh(new THREE.BoxGeometry(.8,.012,.012),chromeLogo),0,.046,D/2-.005);
+
+/* ---------- Detailed Side Ports ---------- */
+function addPort(side,pz,w,h,innerMat){
+  const sx=side==='L'?-1:1;
+  add(laptop,mesh(new THREE.BoxGeometry(.012,h+.01,w+.01),portSteel),sx*(W/2-.004),-.004,pz);
+  add(laptop,mesh(new THREE.BoxGeometry(.016,h,w),blackCavity),sx*(W/2-.002),-.004,pz);
+  if(innerMat)add(laptop,mesh(new THREE.BoxGeometry(.014,h*.28,w*.76),innerMat),sx*(W/2-.001),-.004+h*.08,pz);
+}
+// Left edge: HDMI 2.1, USB-A, 2x Thunderbolt 4 / USB-C, 3.5mm Audio Jack
+addPort('L',-.78,.14,.028,portSteel);
+addPort('L',-.52,.152,.04,usbBlue);
+addPort('L',-.26,.094,.03,portSteel);
+addPort('L',-.06,.094,.03,portSteel);
+const jackRing=add(laptop,mesh(new THREE.CylinderGeometry(.024,.024,.012,24),portSteel),-(W/2-.002),-.004,.22);
+jackRing.rotation.z=PI/2;
+const jackHole=add(laptop,mesh(new THREE.CylinderGeometry(.015,.015,.016,24),blackCavity),-(W/2-.001),-.004,.22);
+jackHole.rotation.z=PI/2;
+
+// Right edge: Power barrel, USB-A, Full-size SD Card Reader
+const pwrRing=add(laptop,mesh(new THREE.CylinderGeometry(.03,.03,.012,24),portSteel),W/2-.002,-.004,-.82);
+pwrRing.rotation.z=PI/2;
+const pwrHole=add(laptop,mesh(new THREE.CylinderGeometry(.018,.018,.016,24),blackCavity),W/2-.001,-.004,-.82);
+pwrHole.rotation.z=PI/2;
+addPort('R',-.48,.152,.04,usbBlue);
+addPort('R',.06,.24,.026,portSteel);
+
+// Machined wide dual hinges + rear silver exhaust strip
+[-1.02,1.02].forEach(hx=>{
+  const hMesh=add(laptop,mesh(new THREE.CylinderGeometry(.033,.033,.58,24),hingeSilver),hx,.052,-D/2+.02);
+  hMesh.rotation.z=PI/2;
+});
+for(let i=0;i<16;i++)add(laptop,mesh(new THREE.BoxGeometry(.045,.018,.012),blackCavity),-.6+i*.08,-.008,-D/2+.002);
+
+// Two long rubber strip feet on underside
+[-.92,.92].forEach(fz=>add(laptop,slab(2.9,.06,.014,.02,rubberFoot,.003),0,-.062,fz));
+
+/* ---------- Big 16" Lid, Display & Chrome HP Emblem ---------- */
+const lid=add(laptop,new THREE.Group(),0,.082,-D/2+.02);
+// Ceramic white lid outer shell
+add(lid,slab(W,D,.046,.12,ceramicWhite,.014),0,0,D/2);
+// Ultra-slim dark glass bezel
+add(lid,slab(W-.06,D-.06,.002,.09,bezelDark,.0005),0,-.024,D/2);
+
+// Webcam + IR + mic dot array inside top bezel
+add(lid,mesh(new THREE.SphereGeometry(.016,16,12),lensGlass),0,-.0255,D-.085).scale.y=.25;
+add(lid,mesh(new THREE.SphereGeometry(.007,10,10),mat(0x283852,.5,.2)),-.065,-.0255,D-.085).scale.y=.25;
+add(lid,mesh(new THREE.SphereGeometry(.007,10,10),mat(0x283852,.5,.2)),.065,-.0255,D-.085).scale.y=.25;
+
+// Big edge-to-edge 16:10 display
+const wall=tex(1600,1000,()=>{});
+function paint(){
+  const c=wall.image,g=c.getContext('2d'),w=c.width,h=c.height,now=new Date();
+  const bg=g.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#061830');bg.addColorStop(.5,'#0067a5');bg.addColorStop(1,'#38bdf8');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  // Sweeping modern silk waves
+  [['rgba(255,255,255,.22)',.68],['rgba(0,150,214,.45)',.54],['rgba(125,211,252,.28)',.82]].forEach(([col,y],i)=>{
+    g.fillStyle=col;g.beginPath();g.moveTo(0,h*y);
+    g.bezierCurveTo(w*.32,h*(y-.28+i*.06),w*.68,h*(y+.2-i*.05),w,h*(y-.18));
+    g.lineTo(w,h);g.lineTo(0,h);g.fill();
+  });
+  g.fillStyle='#fff';g.textAlign='center';
+  g.font='200 205px system-ui';g.fillText(now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),w/2,365);
+  g.font='400 42px system-ui';g.fillText(now.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'}),w/2,445);
+  wall.needsUpdate=true;
+}
+paint();setInterval(paint,15000);
+const screen=add(lid,flat(W-.16,D-.23,wall,false,{transparent:false,depthWrite:true}),0,-.0255,D/2+.02);
+
+// Chrome HP emblem on the back of the white lid (modern minimal slanted bars)
+const hpBadge=add(lid,flat(.56,.56,tex(320,320,(g,w,h)=>{
+  g.strokeStyle='#dce3ed';g.fillStyle='#dce3ed';
+  // Mirror-chrome circle ring
+  g.lineWidth=10;
+  g.beginPath();g.arc(w/2,h/2,138,0,7);g.stroke();
+  // Clean slanted "hp" geometric wordmark
+  g.save();
+  g.translate(w/2,h/2);
+  g.transform(1,0,-0.22,1,0,0);
+  g.font='700 170px system-ui,-apple-system,sans-serif';
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillText('hp',0,6);
+  g.restore();
+}),true),0,.0245,D/2);
+hpBadge.rotation.z=PI;
+
+// Subtle chrome HP chin mark below screen
+add(lid,flat(.22,.06,tex(220,60,g=>{
+  g.fillStyle='#a8b2c2';g.font='700 42px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText('hp',110,32);
+}),false),0,-.0258,.085);
+
+// Soft contact shadow
+add(scene,flat(5.8,4.1,tex(256,256,g=>{
+  const s=g.createRadialGradient(128,128,24,128,128,128);
+  s.addColorStop(0,'rgba(0,0,0,.58)');s.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=s;g.fillRect(0,0,256,256);
+}),true),0,-.095,0);
+
+
+return{g:scene,lid,screen}}
+
+const info=[['MacBook Pro',1,mac()],['ThinkPad X1 Carbon',2,think()],['HP Spectre x360',4,hp()]];
+const items=info.map(([name,card,m],i)=>{const holder=new THREE.Group();holder.userData.i=i;holder.add(m.g);world.add(holder);return{...m,holder,name,card,open:true,p:0}});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,el=R.domElement,ray=new THREE.Raycaster();
+let spin=0,vel=0,k=still?1:0,g=1,rx=4,ry=7,age=0,last=0,down=null,front=-1,seen=true;
+el.onpointerdown=e=>{down={x:e.clientX,sx:e.clientX,sy:e.clientY};vel=0;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(!down)return;const d=(e.clientX-down.x)*.008;down.x=e.clientX;spin+=d;vel=d*30};
+el.onpointercancel=()=>down=null;
+let tapped=false;
+el.onpointerup=e=>{tapped=!!down&&Math.hypot(e.clientX-down.sx,e.clientY-down.sy)<8;down=null};
+const cardFor=t=>{cat='All';document.getElementById('q').value='';document.getElementById('max').value=250000;document.getElementById('screen').value='';cats();grid();
+return document.querySelector(`.card[data-i="${t.card}"]`)};
+el.onclick=e=>{if(!tapped)return;tapped=false;
+const b=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+let o=ray.intersectObjects(items.map(t=>t.holder),true)[0]?.object;while(o&&o.userData.i===undefined)o=o.parent;if(o){const t=items[o.userData.i];t.open=!t.open}};
+document.getElementById('see').onclick=()=>{const t=items[Math.max(front,0)];cat='All';document.getElementById('q').value='';document.getElementById('max').value=250000;document.getElementById('screen').value='';cats();grid();
+const c=document.querySelector(`.card[data-i="${t.card}"]`);c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2000)};
+const VH=2*60*Math.tan(PI/18);let VW=VH;
+const place=(a,X,Y,G)=>{const f=((1+Math.cos(a))/2)**3;return{x:Math.sin(a)*X,y:-Math.cos(a)*Y+.35*G,s:G*(.36+.64*f)}};
+function fits(G,X,Y){for(let a=0;a<2*PI/3;a+=.02){const q=[0,1,2].map(i=>place(a+i*2*PI/3,X,Y,G));
+for(const [i,j] of [[0,1],[0,2],[1,2]]){const u=q[i],v=q[j],m=(u.s+v.s)/2;if(Math.abs(u.x-v.x)<3.9*m&&Math.abs(u.y-v.y)<3.3*m)return false}}return true}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();VW=VH*cam.aspect;
+for(g=3.1;g>.5;g-=.02){rx=Math.max(0,Math.min(VW/2-1.15*g,9));ry=Math.max(0,VH/2-2.35*g);if(fits(g,rx,ry))break}}
+addEventListener('resize',size);size();
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(stage);
+/* Christmas centrepiece */
+const xmas=(()=>{
+const g=new THREE.Group();world.add(g);
+const M=(c,o)=>new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.6,metalness:.05,...o});
+const put=(geo,m,x,y,z,p=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o};
+const ball=(r,m,x,y,z,p)=>put(new THREE.SphereGeometry(r,20,14),m,x,y,z,p);
+const snow=M('#f4f8ff',{roughness:.9}),dark=M('#14161c'),red=M('#d61f36'),gold=M('#ffc83d',{metalness:.6,roughness:.3,emissive:0x664400});
+ball(3.9,snow,0,-3.25,0).scale.set(1,.16,.55);
+// tree
+const tree=new THREE.Group();tree.position.set(.2,0,-.5);g.add(tree);
+put(new THREE.CylinderGeometry(.35,.45,1,14),M('#6b4226'),0,-2.6,0,tree);
+const tiers=[[2.5,2.3,-1.25],[2.05,2.1,-.1],[1.6,1.9,1],[1.1,1.7,2.05]];
+tiers.forEach(([r,h,y])=>{put(new THREE.ConeGeometry(r,h,28),M('#12703f'),0,y,0,tree);
+ put(new THREE.TorusGeometry(r*.96,.07,8,36),snow,0,y-h/2+.05,0,tree).rotation.x=PI/2});
+const bulbs=['#ff2d45','#ffd23f','#3da5ff','#ff7ae0'].map(c=>M(c,{emissive:new THREE.Color(c),emissiveIntensity:.5}));
+let n=0;tiers.forEach(([r,h,y])=>{for(let i=0;i<8;i++,n++){const a=i*PI/4+y,f=i%2?.3:.66,rr=r*(1-f)+.06;
+ ball(.14,bulbs[n%4],Math.sin(a)*rr,y-h/2+h*f,Math.cos(a)*rr,tree)}});
+const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i*PI/5,r=i%2?.26:.65;sh[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}
+const star=put(new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:false}),gold,0,3.35,-.08,tree);
+// snowman
+const man=new THREE.Group();man.position.set(-2.5,-2.15,1);g.add(man);
+ball(.85,snow,0,0,0,man);ball(.6,snow,0,1.15,0,man);ball(.42,snow,0,2,0,man);
+for(const x of[-.15,.15])ball(.055,dark,x,2.1,.39,man);
+put(new THREE.ConeGeometry(.08,.45,12),M('#ff8a1f'),0,1.98,.6,man).rotation.x=PI/2;
+for(const y of[.9,1.2,1.45])ball(.065,dark,0,y,.58,man);
+put(new THREE.TorusGeometry(.4,.11,10,28),red,0,1.66,0,man).rotation.x=PI/2;
+put(new THREE.CylinderGeometry(.46,.46,.06,24),dark,0,2.35,0,man);
+put(new THREE.CylinderGeometry(.29,.29,.5,24),dark,0,2.62,0,man);
+put(new THREE.CylinderGeometry(.3,.3,.11,24),red,0,2.45,0,man);
+const arms=[-1,1].map(d=>{const a=new THREE.Group();a.position.set(d*.5,1.3,0);a.rotation.z=-d*1;man.add(a);
+ put(new THREE.CylinderGeometry(.035,.05,.95,8),M('#5a3a22'),0,.45,0,a);return a});
+// gifts
+[[1.9,-2.55,1.2,1,'#d61f36','#ffc83d'],[3,-2.75,.5,.65,'#2447f5','#ffffff'],[.6,-2.75,2,.6,'#8b3fd1','#7dffb0'],[2.05,-1.75,1.2,.55,'#12a36a','#ff5a6e']].forEach(([x,y,z,w,c,r],i)=>{
+ const b=new THREE.Group();b.position.set(x,y,z);b.rotation.y=i*.5-.4;g.add(b);const rib=M(r);
+ put(new THREE.BoxGeometry(w,w,w),M(c),0,0,0,b);
+ put(new THREE.BoxGeometry(w*1.03,w*1.03,w*.18),rib,0,0,0,b);put(new THREE.BoxGeometry(w*.18,w*1.03,w*1.03),rib,0,0,0,b);
+ for(const d of[-1,1])put(new THREE.TorusGeometry(w*.14,w*.05,8,16),rib,d*w*.13,w*.6,0,b).rotation.y=d*.5});
+let time=0;
+return dt=>{const sc=Math.min(VW/12.5,VH/18)*Math.min(1,k*1.2);g.visible=sc>.02;const back=(60+28)/60;g.position.set(0,-.3*back,-28);g.scale.setScalar(sc*back||.001);g.rotation.x=.12;
+ if(still)return;time+=dt;
+ bulbs.forEach((m,i)=>m.emissiveIntensity=.35+.65*Math.max(0,Math.sin(time*3+i*1.6)));
+ star.rotation.y=time*1.2;arms[1].rotation.z=-1+Math.sin(time*4)*.35;
+};
+})();
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.05);last=t;if(!seen)return;age+=dt;
+const ease=s=>still?1:1-Math.exp(-dt*s),mix=(a,b)=>a+(b-a)*k;
+if(age>1.4)k+=(1-k)*ease(1.7);
+if(!down){spin+=(vel+(still?0:.22*k))*dt;vel*=Math.exp(-dt*2.5)}
+let best=-2;const s0=Math.min(1.15,VW/10);
+const F=Math.min(VW*.74/3.4,VH/5.8);
+items.forEach((it,i)=>{const a=spin+i*2*PI/3,q=place(a,rx,ry,g),h=it.holder;
+const f=((1+Math.cos(a))/2)**3,near=12*f,m=(60-near)/60;
+q.x*=m;q.y=(q.y*(1-f)+(-VH/2+2.4*F)*f)*m;q.s=(q.s*(1-f)+F*f)*m;
+h.position.set(mix(Math.sin(a)*2.5*s0,q.x),mix(-Math.cos(a)*2.5*s0,q.y),mix(0,near));h.scale.setScalar(mix(s0,q.s));h.rotation.x=mix(PI/2,.35);
+it.g.position.y=-1.15*k;if(!still)it.yaw=(it.yaw||0)+dt*.6*k;it.g.rotation.y=it.yaw||0;
+it.p+=((it.open&&(still||age>2)?1:0)-it.p)*ease(2.4);it.lid.rotation.x=-it.p*1.92;
+it.screen.material.color.setScalar(Math.max(0,Math.min(1,(it.p-.15)/.5)));
+const z=Math.cos(a);if(z>best){best=z;if(front!==i){front=i;label.textContent=it.name}}});
+xmas(dt);
+cam.position.set(0,0,60);cam.lookAt(0,0,0);R.render(world,cam)}
+requestAnimationFrame(frame);
+})();
+
+document.getElementById('grid').addEventListener('click',e=>{if(!e.target.classList.contains('add'))return;
+const a=e.target.getBoundingClientRect(),b=document.getElementById('cartBtn').getBoundingClientRect(),d=document.createElement('div');
+d.className='fly';d.style.left=a.left+'px';d.style.top=a.top+'px';document.body.append(d);
+d.animate([{transform:'none'},{transform:`translate(${b.left-a.left+20}px,${b.top-a.top+10}px) scale(.4)`}],{duration:650,easing:'cubic-bezier(.5,-.3,.7,1)'}).onfinish=()=>d.remove()});
+</script>
+<script>
+(()=>{
+const h=document.querySelector('.sub'),top=document.querySelector('header'),$=id=>document.getElementById(id),colors=['#e5243b','#ffc233','#1fb866','#2f8cff'];
+const lights=document.createElement('div');lights.className='lights';lights.setAttribute('aria-hidden','true');
+for(let n=0;n<14;n++){const b=document.createElement('i');b.style.setProperty('--c',colors[n%4]);b.style.setProperty('--n',n);lights.append(b)}
+h.append(lights);
+const fit=()=>document.documentElement.style.setProperty('--top',top.offsetHeight+'px');
+addEventListener('resize',fit);fit();let idle;
+function flurry(){for(let n=0;n<7;n++){const f=document.createElement('span');f.className='flake';f.textContent='❄';
+ f.style.cssText=`left:${Math.random()*95}%;font-size:${9+Math.random()*12}px;animation-delay:${Math.random()*.5}s;--x:${Math.random()*60-30}px`;
+ f.onanimationend=()=>f.remove();h.append(f)}}
+function show(){if(!h.classList.contains('away'))return;h.classList.remove('away');
+ h.classList.remove('arrive');top.classList.remove('arrive');void h.offsetWidth;h.classList.add('arrive');top.classList.add('arrive');}
+let last=scrollY,travel=0;
+addEventListener('scroll',()=>{document.documentElement.classList.add('scrolling');clearTimeout(idle);
+ idle=setTimeout(()=>document.documentElement.classList.remove('scrolling'),160);
+ const y=Math.max(0,scrollY),d=y-last;last=y;
+ if(d*travel<0)travel=0;travel+=d;
+ const busy=document.activeElement.id==='q'||$('q').value||!$('filters').hidden;
+ if(y<80||busy||travel<-12)show();else if(travel>40)h.classList.add('away')},{passive:true});
+$('searchBtn').addEventListener('click',show);
+h.addEventListener('focusin',show);
+h.classList.add('arrive');
+})();
+</script>
+
+<script>
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const flake=document.createElement('canvas');flake.width=flake.height=64;
+const f=flake.getContext('2d');f.font='48px sans-serif';f.textAlign='center';f.textBaseline='middle';f.fillStyle='#fff';f.shadowColor='#4f8cff';f.shadowBlur=8;f.fillText('❄\uFE0E',32,34);
+document.querySelectorAll('.snow').forEach(c=>{const x=c.getContext('2d');
+let W,H,last=0;const size=()=>{if(c.width===c.clientWidth&&c.height===c.clientHeight)return;W=c.width=c.clientWidth;H=c.height=c.clientHeight};addEventListener('resize',size);size();
+const all=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,z:7+Math.random()*9,a:Math.random()*7}));
+(function fall(t=0){requestAnimationFrame(fall);const dt=(t-last)/1000;if(dt<1/32)return;last=t;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;x.clearRect(0,0,W,H);
+for(const s of all){s.a+=Math.min(dt,.1);s.y+=s.z*Math.min(dt,.1)*1.3;if(s.y>H){s.y=-s.z;s.x=Math.random()*W}
+x.drawImage(flake,s.x+Math.sin(s.a*.6)*8,s.y,s.z,s.z)}})();
+});
+})();
+</script>
+</body>
+</html>
+
+<!-- deployment-trigger-2026-12-22 -->
