@@ -350,13 +350,15 @@ function cats(){$('#cats').innerHTML=['All',...new Set(P.map(p=>p[0]))].map(c=>`
 const SPEC=[[13.6,'Apple M-series','Apple integrated','1.24 kg'],[14.2,'Apple M-series Pro','Apple integrated','1.6 kg'],[14,'Intel Core Ultra 7','Intel integrated','1.1 kg'],[14,'AMD Ryzen 5','AMD Radeon','1.5 kg'],[14,'Intel Core Ultra 7','Intel Arc','1.45 kg'],[15.6,'Intel Core i5','Intel Iris Xe','1.75 kg'],[13.4,'Intel Core Ultra 7','Intel Arc','1.2 kg'],[15.6,'Intel Core i5','Intel integrated','1.65 kg'],[14,'AMD Ryzen 9','NVIDIA GeForce RTX','1.6 kg'],[14,'Intel Core Ultra 5','Intel Arc','1.3 kg'],[13.8,'Snapdragon X','Qualcomm Adreno','1.34 kg'],[15.6,'Intel Core i7','NVIDIA GeForce RTX','2.25 kg']];
 // Rotate each laptop's three real product photos every five seconds.
 function rotateProductPhotos(){
- if(document.hidden||document.documentElement.classList.contains('scrolling'))return;
- const seen=[...document.querySelectorAll($('#more').open?'#big':'.card .pic img[data-product-index]')].filter(m=>{const r=m.parentNode.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
- if(!seen.length)return;
- seen.forEach(img=>{
-  if(img.dataset.busy==='1')return;
-  const i=Number(img.dataset.productIndex),next=(Number(img.dataset.photoIndex||0)+1)%PHOTOS[i].length;
-  if(!holding&&!document.documentElement.classList.contains('calm')&&Date.now()-touched>6000)showPhoto(img,next);
+ if(document.hidden||holding||Date.now()-touched<6000)return;
+ const c=document.documentElement.classList;if(c.contains('scrolling')||c.contains('calm')||$('#more.closing'))return;
+ const now=Date.now();
+ document.querySelectorAll($('#more').open?'#big':'.card .pic img[data-product-index]').forEach(img=>{
+  const r=img.parentNode.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)return;
+  if(!img.due){img.due=now+800+Math.random()*4000;return}
+  if(now<img.due)return;
+  img.due=now+3500+Math.random()*3500;
+  showPhoto(img,(Number(img.dataset.photoIndex||0)+1)%PHOTOS[img.dataset.productIndex].length);
  });
 }
 let holding=false,touched=0,fx=0;
@@ -376,7 +378,7 @@ function showPhoto(img,k,dir=1){
 }
 function dots(img){const box=img.parentNode;let d=box.querySelector('.dots');if(!d){d=document.createElement('div');d.className='dots';d.innerHTML=PHOTOS[img.dataset.productIndex].map(()=>'<i></i>').join('');box.appendChild(d)}[...d.children].forEach((x,k)=>x.classList.toggle('on',k==+img.dataset.photoIndex))}
 let turn=0;
-setInterval(rotateProductPhotos,3000);
+setInterval(rotateProductPhotos,250);
 function grid(){
 const max=+$('#max').value,size=$('#screen').value;$('#maxv').textContent=money(max);
 let list=P.map((p,i)=>[...p,i]).filter(p=>(cat=='All'||p[0]==cat)&&p[1].toLowerCase().includes($('#q').value.toLowerCase())&&cost(p[5])<=max&&(!size||(SPEC[p[5]][0]>=15)==(size=='l')));
@@ -1082,7 +1084,7 @@ const f=flake.getContext('2d');f.font='48px sans-serif';f.textAlign='center';f.t
 document.querySelectorAll('.snow').forEach(c=>{const x=c.getContext('2d');
 let W,H,last=0;const size=()=>{if(c.width===c.clientWidth&&c.height===c.clientHeight)return;W=c.width=c.clientWidth;H=c.height=c.clientHeight};addEventListener('resize',size);size();
 const all=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,z:7+Math.random()*9,a:Math.random()*7}));
-(function fall(t=0){requestAnimationFrame(fall);const dt=(t-last)/1000;if(dt<1/32)return;last=t;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;x.clearRect(0,0,W,H);
+(function fall(t=0){requestAnimationFrame(fall);const dt=(t-last)/1000;if(dt<1/32)return;last=t;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||document.querySelector('dialog[open]'))return;x.clearRect(0,0,W,H);
 for(const s of all){s.a+=Math.min(dt,.1);s.y+=s.z*Math.min(dt,.1)*1.3;if(s.y>H){s.y=-s.z;s.x=Math.random()*W}
 x.drawImage(flake,s.x+Math.sin(s.a*.6)*8,s.y,s.z,s.z)}})();
 });
