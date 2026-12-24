@@ -254,6 +254,13 @@ header .bar button,.sub nav.bar button{box-shadow:0 4px 10px #0c133040,0 1px 2px
 </style>
 </head>
 <body id="top">
+<div id="intro" role="status" aria-label="Loading KINGSTONE"><div id="imark"></div><p>Powering up…</p><i></i></div>
+<style>#intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#1b2a66,#080c1f 70%);color:#fff;transition:background .8s}
+#imark{display:flex;align-items:center;gap:10px;scale:1.15;animation:rise 1s cubic-bezier(.2,1.4,.4,1) both}#imark *{color:#fff}#imark .brand-name{-webkit-text-fill-color:#fff;background:none}
+#intro p{margin:0;letter-spacing:.2em;font-size:12px;text-transform:uppercase;opacity:.75;transition:opacity .3s}
+#intro i{width:170px;height:3px;border-radius:9px;background:linear-gradient(90deg,#2447f5,#e1306c,#ffc83d) left/0 100% no-repeat #fff2;animation:fill 2.4s cubic-bezier(.3,.7,.2,1) forwards;transition:opacity .3s}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.7);filter:blur(10px)}}@keyframes fill{to{background-size:100% 100%}}
+#intro.go{background:transparent;pointer-events:none}#intro.go p,#intro.go i{opacity:0}</style>
 <header>
 <div class="bar"><a class="logo" href="#top"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2447f5"/><path d="M9 20l3-11h13l-3 11zM6 23h20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="brand-name">KINGST<span class="power-o" role="img" aria-label="O"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9" /><path d="M7.05 5.9a9 9 0 1 0 9.9 0" /></svg></span>NE</span></a>
 <button class="ghost" id="searchBtn" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
@@ -1134,6 +1141,18 @@ new ResizeObserver(()=>document.querySelector('.sub').style.setProperty('--top',
 <script src="load.js"></script>
 <script src="owner.js"></script>
 <script src="account.js"></script>
+<script>
+// Intro: stays until the page and 3D laptops have drawn, then the logo flies into the header
+(()=>{const el=document.getElementById('intro'),mark=document.getElementById('imark'),logo=document.querySelector('header .logo'),start=performance.now();let done=false;
+mark.innerHTML=logo.innerHTML;
+const leave=()=>{if(done)return;done=true;const a=mark.getBoundingClientRect(),b=logo.getBoundingClientRect();el.classList.add('go');
+ const fly=mark.animate([{transform:'none',scale:1.15},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px)`,scale:b.width/mark.offsetWidth}],{duration:900,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
+ fly.onfinish=()=>el.remove();setTimeout(()=>el.remove(),1500)};
+const ready=()=>{let n=0;const tick=()=>++n<30?requestAnimationFrame(tick):setTimeout(leave,Math.max(0,2400-(performance.now()-start)));requestAnimationFrame(tick)};
+document.readyState=='complete'?ready():addEventListener('load',ready);setTimeout(leave,9000)})();
+</script>
+<style>#userBtn{max-width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}header .bar>*{flex-shrink:0}
+@media(max-width:520px){#userBtn span{display:none}#userBtn:has(span:not(:empty)){box-shadow:0 0 0 3px #22c55e}}</style>
 </body>
 </html>
 
