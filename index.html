@@ -404,7 +404,7 @@ const INFO=[
 ['Intel Core i7-13620H (13th Gen), 10 cores','2.4 GHz base, up to 4.9 GHz',3,'NVIDIA GeForce RTX 4060 class (8GB): high-setting gaming and 3D rendering.','15.6-inch IPS, 1920×1080, 144Hz: smooth motion','Two speakers for games and films','1 USB-C (5Gb/s); 2 USB-A (5Gb/s); 1 USB 2.0; HDMI 2.1; Ethernet LAN (1Gb/s); headphone jack','Wi-Fi 6E, Bluetooth 5.3','Plastic',1,1,'g4','gaming and 3D work on a budget']];
 function addToCart(i,r,s){const n=P[i][1],x=cart.find(x=>x.n==n&&x.r==r&&x.s==s);x?x.q++:cart.push({n,r,s,q:1,price:cost(i)+RAM[r]+SSD[s]});draw();toast(n+' added to cart')}
 function details(i,r,s){
-const [b,n]=P[i],[sc,,,kg]=SPEC[i],[cpu,ghz,lv,gpu,screen,sound,ports,net,body,ramUp,ssdUp,ssd,who]=INFO[i],src=PHOTOS[i],flip=i==4,gb=parseInt(r);
+const [b,n]=P[i],[sc,,,kg]=SPEC[i],[cpu,ghz,lv,gpu,screen,sound,ports,net,body,ramUp,ssdUp,ssd,who]=INFO[i],src=PHOTOS[i],flip=INFO[i][13]??i==4,gb=parseInt(r);
 const ramText=gb<16?'great for documents, browsing and streaming':gb<32?'comfortable for multitasking, coding and photo or video editing':'room for 4K editing, virtual machines and very large projects';
 const angles=flip?['Laptop (about 90–130°): typing and work','Stand (screen facing you, keyboard underneath): films and video calls','Tent (upside-down V): presentations and watching in small spaces','Tablet (folded to 360°): reading, drawing and note-taking by touch']:['About 90–110°: typing at a desk','Tilted further back: use on your lap or show someone the screen'];
 const sect=(t,x)=>`<h3>${t}</h3><p>${x}</p>`;
@@ -959,12 +959,12 @@ el.onpointermove=e=>{if(!down)return;const d=(e.clientX-down.x)*.008;down.x=e.cl
 el.onpointercancel=()=>down=null;
 let tapped=false;
 el.onpointerup=e=>{tapped=!!down&&Math.hypot(e.clientX-down.sx,e.clientY-down.sy)<8;down=null};
-const cardFor=t=>{cat='All';document.getElementById('q').value='';document.getElementById('max').value=250000;document.getElementById('screen').value='';cats();grid();
+const cardFor=t=>{cat='All';document.getElementById('q').value='';document.getElementById('max').value=document.getElementById('max').max;document.getElementById('screen').value='';cats();grid();
 return document.querySelector(`.card[data-i="${t.card}"]`)};
 el.onclick=e=>{if(!tapped)return;tapped=false;
 const b=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
 let o=ray.intersectObjects(items.map(t=>t.holder),true)[0]?.object;while(o&&o.userData.i===undefined)o=o.parent;if(o){const t=items[o.userData.i];t.open=!t.open}};
-document.getElementById('see').onclick=()=>{const t=items[Math.max(front,0)];cat='All';document.getElementById('q').value='';document.getElementById('max').value=250000;document.getElementById('screen').value='';cats();grid();
+document.getElementById('see').onclick=()=>{const t=items[Math.max(front,0)];cat='All';document.getElementById('q').value='';document.getElementById('max').value=document.getElementById('max').max;document.getElementById('screen').value='';cats();grid();
 const c=document.querySelector(`.card[data-i="${t.card}"]`);c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2000)};
 const VH=2*60*Math.tan(PI/18);let VW=VH;
 const place=(a,X,Y,G)=>{const f=((1+Math.cos(a))/2)**3;return{x:Math.sin(a)*X,y:-Math.cos(a)*Y+.35*G,s:G*(.36+.64*f)}};
@@ -1130,6 +1130,9 @@ document.getElementById('searchBtn').addEventListener('click',()=>{clearTimeout(
 // Keep the search row exactly below the header, whatever its height
 new ResizeObserver(()=>document.querySelector('.sub').style.setProperty('--top',header.getBoundingClientRect().height+'px')).observe(header,{box:'border-box'})})();
 </script>
+<script src="config.js"></script>
+<script src="load.js"></script>
+<script src="owner.js"></script>
 </body>
 </html>
 

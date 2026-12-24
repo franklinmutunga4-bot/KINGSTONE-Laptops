@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KINGSTONE Admin</title>
+<style>body{font-family:system-ui;background:#e9edf2;color:#0c1330;max-width:560px;margin:auto;padding:16px}input,textarea,select,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:4px 0 12px;border:0;border-radius:14px;background:#fff}button{background:#2447f5;color:#fff;font-weight:700;box-shadow:0 4px 10px #0c133033}.item{display:flex;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:8px;margin-bottom:8px}.item span{flex:1}.item button,#thumbs button{width:auto;margin:0;padding:8px 12px}img{width:60px;height:48px;object-fit:cover;border-radius:8px}#thumbs{display:flex;gap:8px;flex-wrap:wrap}[hidden]{display:none!important}input[type=checkbox]{width:auto}#msg{position:sticky;top:8px;background:#0c1330;color:#fff;padding:10px 14px;border-radius:14px}#msg:empty{display:none}</style></head><body>
+<h1>Shop admin</h1><div id="msg" role="status"></div>
+<div id="login"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button id="go">Log in</button></div>
+<div id="app" hidden><button id="new">+ Add a laptop</button><div id="form" hidden></div><div id="list"></div></div>
+<script src="config.js"></script><script>
+const $=s=>document.querySelector(s),{url,key}=window.SHOP;let token='',rows=[],editing=null,photos=[];
+const say=t=>$('#msg').textContent=t,esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,opt={}){const r=await fetch(url+path,{...opt,headers:{apikey:key,...(token&&{Authorization:'Bearer '+token}),...opt.headers}});const t=await r.text(),d=t?JSON.parse(t):null;
+ if(r.status==401){$('#app').hidden=true;$('#login').hidden=false}if(!r.ok)throw new Error(d?.message||d?.msg||d?.error_description||'Request failed');return d}
+const json=(method,body)=>({method,headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(body)});
+const run=fn=>async e=>{try{await fn(e)}catch(x){say('Problem: '+x.message)}};
+$('#go').onclick=run(async()=>{if(!url||!key)throw new Error('Fill in config.js first');const d=await api('/auth/v1/token?grant_type=password',json('POST',{email:$('#email').value,password:$('#pass').value}));token=d.access_token;
+ if(!(await api('/rest/v1/admins?select=user_id')).length)throw new Error('This account is not an admin');say('');$('#login').hidden=true;$('#app').hidden=false;await load()});
+async function load(){rows=await api('/rest/v1/laptops?select=*&order=id.desc');$('#list').innerHTML=rows.map(x=>`<div class="item"><img src="${esc(x.photos[0])}" alt=""><span><b>${esc(x.name)}</b><br>KSh ${x.price.toLocaleString()}${x.sold_out?' · Sold out':''}</span><button data-e="${x.id}">Edit</button><button data-d="${x.id}">Delete</button></div>`).join('')}
+// [column or info key, label]
+const F=[['brand','Brand'],['name','Model name'],['price','Price (KSh)','number'],['discount','Discount %','number'],['popularity','Popularity (0-100)','number'],['blurb','Short description'],['screen_in','Screen size (inches)','number'],['chip','Processor (short)'],['gpu_short','Graphics (short)'],['weight','Weight, e.g. 1.4 kg']];
+const G=[['cpu','Processor (full, with generation)'],['speed','Speed (GHz)'],['graphics','Graphics and performance'],['display','Display'],['speakers','Speakers'],['ports','Ports (separate with ; )'],['wireless','Wi-Fi and Bluetooth'],['body','Body material'],['bestFor','Ideal for']];
+const C=[['ramUp','RAM can be upgraded'],['ssdUp','Storage can be upgraded'],['touch360','Folds 360°'],['sold_out','Sold out (hidden from shop)']];
+const field=([k,l,t],v)=>`<label>${l}<input id="f_${k}" type="${t||'text'}" step="any" value="${esc(v)}"></label>`;
+const pick=(k,l,o,v)=>`<label>${l}<select id="f_${k}">${o.map(([a,b])=>`<option value="${a}" ${a==v?'selected':''}>${b}</option>`).join('')}</select></label>`;
+function thumbs(){$('#thumbs').innerHTML=photos.map((p,k)=>`<div><img src="${esc(p)}" alt=""><button data-x="${k}">✕</button></div>`).join('')}
+function open(x){editing=x?.id||null;const i=x?.info||{};x=x||{discount:0,popularity:50,screen_in:14};photos=[...(x.photos||[])];
+ $('#form').innerHTML=F.map(f=>field(f,x[f[0]])).join('')+G.map(f=>field(f,i[f[0]])).join('')+pick('level','Power level',[[1,'Everyday'],[2,'Work and study'],[3,'High performance']],i.level||2)+pick('ssd','Storage type',[['g3','NVMe SSD'],['g4','NVMe PCIe 4.0 SSD'],['ap','Apple SSD']],i.ssd||'g4')+C.map(([k,l])=>`<p><label><input type="checkbox" id="f_${k}" ${(k=='sold_out'?x:i)[k]?'checked':''}> ${l}</label></p>`).join('')+'<label>Photos<input id="files" type="file" accept="image/*" multiple></label><div id="thumbs"></div><button id="save">Save</button>';
+ thumbs();$('#form').hidden=false;$('#form').scrollIntoView({behavior:'smooth'})}
+// shrink big phone photos before upload so the shop loads fast
+async function upload(file){const b=await createImageBitmap(file),s=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,'image/webp',.85)),path=crypto.randomUUID()+(blob.type=='image/webp'?'.webp':'.png');await api('/storage/v1/object/photos/'+path,{method:'POST',headers:{'Content-Type':blob.type},body:blob});return url+'/storage/v1/object/public/photos/'+path}
+async function save(){const v=k=>$('#f_'+k).value.trim(),row={info:{level:+v('level'),ssd:v('ssd')}};F.forEach(([k,,t])=>row[k]=t?+v(k):v(k));G.forEach(([k])=>row.info[k]=v(k));C.forEach(([k])=>(k=='sold_out'?row:row.info)[k]=$('#f_'+k).checked);
+ if(!row.brand||!row.name||!row.price)throw new Error('Brand, model name and price are needed');
+ $('#save').disabled=true;try{for(const f of $('#files').files){say('Uploading '+f.name+'…');photos.push(await upload(f))}$('#files').value='';row.photos=photos;
+ const done=await api('/rest/v1/laptops'+(editing?'?id=eq.'+editing:''),json(editing?'PATCH':'POST',row));if(!done.length)throw new Error('Nothing was saved');$('#form').hidden=true;say('Saved');await load();tell(location.hash.length>1?'done':'changed')}finally{const s=$('#save');if(s)s.disabled=false}}
+$('#new').onclick=()=>open();
+$('#app').onclick=run(async e=>{const d=e.target.dataset;if(e.target.id=='save')return save();if(d.x){photos.splice(+d.x,1);return thumbs()}if(d.e)return open(rows.find(x=>x.id==d.e));
+ if(d.d){if(!d.sure){d.sure=1;e.target.textContent='Tap again';return}await api('/rest/v1/laptops?id=eq.'+d.d,{method:'DELETE'});say('Deleted');await load();tell('changed')}});
+// opened from the shop's owner view: already logged in
+const tell=m=>{if(parent!==window)parent.postMessage(m,'*')};
+run(async()=>{const t=sessionStorage.getItem('owner');if(!t)return;token=t;$('#login').hidden=true;$('#app').hidden=false;await load();
+ const h=location.hash.slice(1);if(h=='new')open();else if(h.startsWith('edit='))open(rows.find(x=>x.id==h.slice(5)))})();
+</script></body></html>
