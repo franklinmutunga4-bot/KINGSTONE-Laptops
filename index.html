@@ -181,8 +181,6 @@ header>.bar:first-child>.logo{flex:0 0 auto;margin:0 auto 0 0}
 *{-webkit-tap-highlight-color:transparent}
 :focus:not(:focus-visible){outline:0}
 button:active{scale:.9}
-.ripple{position:fixed;width:20px;height:20px;margin:-10px;border-radius:50%;background:#2447f566;pointer-events:none;z-index:20;animation:rip .6s ease-out forwards}
-@keyframes rip{to{transform:scale(7);opacity:0}}
 dialog[open]{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{opacity:0;transform:translateY(60px) scale(.8)}}
 #more{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100vh;height:100dvh;max-height:100dvh;border-radius:0;padding:0 16px 40px}
@@ -223,6 +221,36 @@ header,.pagebar{background:linear-gradient(135deg,#ffffff99,#ffffff4d);-webkit-b
 #more>footer{margin:36px -16px 0;max-width:none}
 footer{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 #more>footer{padding-bottom:40px}
+.sub{background:none;isolation:isolate}
+.sub::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#ffffff99,#ffffff4d);-webkit-backdrop-filter:blur(22px) saturate(200%);backdrop-filter:blur(22px) saturate(200%);box-shadow:inset 0 -1px 0 #fff8,0 10px 30px #0c133026}
+.sub::before,.sub>:not(.lights){transition:opacity .3s}
+.sub.away::before,.sub.away>:not(.lights):not([hidden]){opacity:0}
+.brand-name,.arrive .brand-name{animation:logo 3s ease-in-out infinite}
+@keyframes logo{0%{background-position:0}55%,100%{background-position:100%}}
+#searchbox #q{display:block;height:50px;margin:8px 0 12px;background:#ffffffd9;outline:0;box-shadow:0 4px 18px #0c13301f;transform-origin:85% 0;transition:height .55s cubic-bezier(.32,1.25,.4,1),margin .55s cubic-bezier(.32,1.25,.4,1),scale .55s cubic-bezier(.32,1.25,.4,1),opacity .35s,box-shadow .35s}
+#searchbox #q:focus{box-shadow:0 0 0 3px #2447f559,0 8px 26px #2447f52e}
+#searchbox #q[hidden]{display:block!important;height:0;margin:0;padding-block:0;opacity:0;scale:.86 .7;visibility:hidden;transition:height .4s cubic-bezier(.32,.72,0,1),margin .4s cubic-bezier(.32,.72,0,1),scale .4s,opacity .25s,visibility 0s .4s}
+@media(hover:none){button:hover{filter:none;transform:none}.card:hover{transform:none;box-shadow:none}}
+#searchbox #q{margin-top:16px;transform-origin:85% 0;transition:height .35s cubic-bezier(.32,1.2,.4,1),margin .35s cubic-bezier(.32,1.2,.4,1),scale .35s cubic-bezier(.32,1.2,.4,1),opacity .25s,box-shadow .35s}
+#searchbox #q[hidden]{margin-top:0;transition:height .35s cubic-bezier(.32,.72,0,1),margin .35s cubic-bezier(.32,.72,0,1),scale .35s cubic-bezier(.32,.72,0,1),opacity .25s,visibility 0s .35s}
+#searchbox #q{margin:10px 0 0}
+#searchbox #q[hidden]{margin:0}
+#searchbox #q,#searchbox #q[hidden]{transition:box-shadow .2s;scale:none;opacity:1;visibility:visible}
+#searchbox #q[hidden]{display:none!important}
+#searchbox #q{box-shadow:none;margin-top:10px}#searchbox #q:focus{box-shadow:0 0 0 3px #2447f559}
+header,.sub::before{-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%)}
+header,.sub::before{background:#ffffffdb;box-shadow:none;border:0}
+header{padding-bottom:6px}
+.sub::before{box-shadow:0 10px 24px #0c13301f;clip-path:inset(0 0 -40px 0)}
+header,.sub::before{background:#ffffff99;-webkit-backdrop-filter:blur(6px) saturate(170%);backdrop-filter:blur(6px) saturate(170%)}
+header .bar button,.sub nav.bar button{box-shadow:0 4px 10px #0c133040,0 1px 2px #0c133033}
+.sub nav.bar,#cats{padding-top:5px;padding-bottom:12px}
+.sub{padding-bottom:2px}
+.sub{padding-left:0;padding-right:0}
+.sub nav.bar{overflow:visible;padding:0 0 0 4vw;flex-wrap:nowrap;gap:6px}
+#filterBtn{position:relative;z-index:1;margin-bottom:10px}
+.sub #cats{margin-left:-14px;padding:6px 4vw 16px 14px;scroll-padding:0 4vw}
+.sub #filters{padding:0 4vw 8px}
 </style>
 </head>
 <body id="top">
@@ -231,9 +259,9 @@ footer{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 <button class="ghost" id="searchBtn" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button>
 <button class="ghost" id="userBtn" aria-label="Log in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span id="uname"></span></button>
 <button id="cartBtn" aria-label="Cart"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.4L20 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span id="count">0</span></button></div>
+<div id="searchbox"><input id="q" placeholder="Search laptops" aria-label="Search laptops" hidden></div>
 </header>
 <div class="sub">
-<input id="q" placeholder="Search laptops" aria-label="Search laptops" hidden>
 <nav class="bar"><button class="ghost" id="filterBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter</button><div id="cats"></div></nav>
 <div id="filters" class="bar" hidden><label>Max price <b id="maxv"></b><input type="range" id="max" min="70000" max="250000" step="5000" value="250000"></label>
 <label>Screen<select id="screen"><option value="">Any size</option><option value="s">Under 15 inches</option><option value="l">15 inches and up</option></select></label>
@@ -251,8 +279,8 @@ footer{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 <main id="shop">
 <h2>Find your laptop</h2>
 
-<div class="view-bar"><label>Sorted by <select id="sort"><option value="">Featured</option><option value="disc">Discount first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="pop">Most popular</option></select></label><div class="seg" id="cols"><button data-n="1" class="on" aria-label="One per row"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="12" rx="3"/><path d="M5 20h14"/></svg></button><button data-n="2" aria-label="Two per row"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button></div></div>
-<div class="grid" id="grid"></div>
+<div class="view-bar"><label>Sorted by <select id="sort"><option value="">Featured</option><option value="disc">Discount first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="pop">Most popular</option></select></label><div class="seg" id="cols"><button data-n="1" aria-label="One per row"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="12" rx="3"/><path d="M5 20h14"/></svg></button><button data-n="2" class="on" aria-label="Two per row"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button></div></div>
+<div class="grid two" id="grid"></div>
 <section class="help"><h2>Before you buy</h2><details><summary>How ordering works</summary><p>Add laptops to your cart, tap Order on WhatsApp and send the message. We confirm stock and price before you pay.</p></details><details><summary>Delivery and pickup</summary><p>Pick up at our shop or have it delivered. The fee shows before you send your order. Delivery time: [add your days].</p></details><details><summary>Warranty</summary><p>[Add warranty length, what it covers and how to claim it.]</p></details><details><summary>Returns and refunds</summary><p>[Add how many days, the condition required and how refunds are paid.]</p></details><details><summary>Privacy policy</summary><p>Your order details are sent to us through WhatsApp and used to handle your order. Your cart and login name are saved in your own browser. To ask us to see or delete your details, contact us below.</p></details><details><summary>Contact us</summary><p>[Shop address]<br>[Phone number]<br>[Email]<br>[Opening hours]</p></details></section>
 </main>
 <section class="offers" id="offers">
@@ -269,7 +297,7 @@ footer{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 <footer><div class="foot"><div><h3>Contact us</h3><p>Email: add your email</p><p>Phone: add your number</p><p>WhatsApp: add your number</p><p>Visit us: add your address</p></div><div><h3>Find us on</h3><div class="social"><a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" style="background:#ff0033"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIzLjQ5OCA2LjE4NmEzLjAyIDMuMDIgMCAwIDAtMi4xMjItMi4xMzZDMTkuNTA1IDMuNTQ1IDEyIDMuNTQ1IDEyIDMuNTQ1cy03LjUwNSAwLTkuMzc3LjUwNUEzLjAyIDMuMDIgMCAwIDAgLjUwMiA2LjE4NkMwIDguMDcgMCAxMiAwIDEyczAgMy45My41MDIgNS44MTRhMy4wMiAzLjAyIDAgMCAwIDIuMTIyIDIuMTM2YzEuODcxLjUwNSA5LjM3Ni41MDUgOS4zNzYuNTA1czcuNTA1IDAgOS4zNzctLjUwNWEzLjAyIDMuMDIgMCAwIDAgMi4xMjItMi4xMzZDMjQgMTUuOTMgMjQgMTIgMjQgMTJzMC0zLjkzLS41MDItNS44MTRNOS41NDUgMTUuNTY4VjguNDMyTDE1LjgxOCAxMnoiLz48L3N2Zz4=" alt="YouTube"></a><a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok" style="background:#010101"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyLjUyNS4wMmMxLjMxLS4wMiAyLjYxLS4wMSAzLjkxLS4wMi4wOCAxLjUzLjYzIDMuMDkgMS43NSA0LjE3IDEuMTIgMS4xMSAyLjcgMS42MiA0LjI0IDEuNzl2NC4wM2MtMS40NC0uMDUtMi44OS0uMzUtNC4yLS45Ny0uNTctLjI2LTEuMS0uNTktMS42Mi0uOTMtLjAxIDIuOTIuMDEgNS44NC0uMDIgOC43NS0uMDggMS40LS41NCAyLjc5LTEuMzUgMy45NC0xLjMxIDEuOTItMy41OCAzLjE3LTUuOTEgMy4yMS0xLjQzLjA4LTIuODYtLjMxLTQuMDgtMS4wMy0yLjAyLTEuMTktMy40NC0zLjM3LTMuNjUtNS43MS0uMDItLjUtLjAzLTEtLjAxLTEuNDkuMTgtMS45IDEuMTItMy43MiAyLjU4LTQuOTYgMS42Ni0xLjQ0IDMuOTgtMi4xMyA2LjE1LTEuNzIuMDIgMS40OC0uMDQgMi45Ni0uMDQgNC40NC0uOTktLjMyLTIuMTUtLjIzLTMuMDIuMzctLjYzLjQxLTEuMTEgMS4wNC0xLjM2IDEuNzUtLjIxLjUxLS4xNSAxLjA3LS4xNCAxLjYxLjI0IDEuNjQgMS44MiAzLjAyIDMuNSAyLjg3IDEuMTItLjAxIDIuMTktLjY2IDIuNzctMS42MS4xOS0uMzMuNC0uNjcuNDEtMS4wNi4xLTEuNzkuMDYtMy41Ny4wNy01LjM2LjAxLTQuMDMtLjAxLTguMDUuMDItMTIuMDciLz48L3N2Zz4=" alt="TikTok"></a><a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" style="background:linear-gradient(45deg,#f9a03f,#e1306c,#7b3fe4)"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTcuMDMuMDg0Yy0xLjI3Ny4wNi0yLjE0OS4yNjQtMi45MS41NjNhNS45IDUuOSAwIDAgMC0yLjEyNCAxLjM4OCA1LjkgNS45IDAgMCAwLTEuMzggMi4xMjdDLjMyMSA0LjkyNi4xMiA1LjguMDY0IDcuMDc2cy0uMDY5IDEuNjg4LS4wNjMgNC45NDcuMDIxIDMuNjY3LjA4MyA0Ljk0N2MuMDYxIDEuMjc3LjI2NCAyLjE0OS41NjMgMi45MTEuMzA4Ljc4OS43MiAxLjQ1NyAxLjM4OCAyLjEyM2E1LjkgNS45IDAgMCAwIDIuMTI5IDEuMzhjLjc2My4yOTUgMS42MzYuNDk2IDIuOTEzLjU1MiAxLjI3OC4wNTYgMS42ODkuMDY5IDQuOTQ3LjA2M3MzLjY2OC0uMDIxIDQuOTQ3LS4wODJjMS4yOC0uMDYgMi4xNDctLjI2NSAyLjkxLS41NjNhNS45IDUuOSAwIDAgMCAyLjEyMy0xLjM4OCA1LjkgNS45IDAgMCAwIDEuMzgtMi4xMjljLjI5NS0uNzYzLjQ5Ni0xLjYzNi41NTEtMi45MTIuMDU2LTEuMjguMDctMS42OS4wNjMtNC45NDgtLjAwNi0zLjI1OC0uMDItMy42NjctLjA4MS00Ljk0Ny0uMDYtMS4yOC0uMjY0LTIuMTQ4LS41NjQtMi45MTFhNS45IDUuOSAwIDAgMC0xLjM4Ny0yLjEyMyA1Ljg2IDUuODYgMCAwIDAtMi4xMjgtMS4zOEMxOS4wNzQuMzIyIDE4LjIwMi4xMiAxNi45MjQuMDY2IDE1LjY0Ny4wMDkgMTUuMjM2LS4wMDYgMTEuOTc3IDBTOC4zMS4wMjEgNy4wMy4wODRtLjE0IDIxLjY5M2MtMS4xNy0uMDUtMS44MDUtLjI0NS0yLjIyOC0uNDA4YTMuNyAzLjcgMCAwIDEtMS4zODItLjg5NSAzLjcgMy43IDAgMCAxLS45LTEuMzc4Yy0uMTY1LS40MjMtLjM2My0xLjA1OC0uNDE3LTIuMjI4LS4wNi0xLjI2NC0uMDcyLTEuNjQ0LS4wOC00Ljg0OC0uMDA2LTMuMjA0LjAwNi0zLjU4My4wNjEtNC44NDguMDUtMS4xNjkuMjQ2LTEuODA1LjQwOC0yLjIyOC4yMTYtLjU2MS40NzctLjk2Ljg5NS0xLjM4MmEzLjcgMy43IDAgMCAxIDEuMzc5LS45Yy40MjMtLjE2NSAxLjA1Ny0uMzYxIDIuMjI3LS40MTcgMS4yNjUtLjA2IDEuNjQ0LS4wNzIgNC44NDgtLjA4IDMuMjAzLS4wMDYgMy41ODMuMDA2IDQuODUuMDYyIDEuMTY4LjA1IDEuODA0LjI0NCAyLjIyNy40MDguNTYuMjE2Ljk2LjQ3NSAxLjM4Mi44OTVzLjY4MS44MTcuOSAxLjM3OGMuMTY1LjQyMi4zNjIgMS4wNTYuNDE3IDIuMjI3LjA2IDEuMjY1LjA3NCAxLjY0NS4wOCA0Ljg0OC4wMDUgMy4yMDMtLjAwNiAzLjU4My0uMDYxIDQuODQ4LS4wNTEgMS4xNy0uMjQ1IDEuODA1LS40MDggMi4yMy0uMjE2LjU2LS40NzcuOTYtLjg5NiAxLjM4YTMuNyAzLjcgMCAwIDEtMS4zNzguOWMtLjQyMi4xNjUtMS4wNTguMzYyLTIuMjI2LjQxOC0xLjI2Ni4wNi0xLjY0NS4wNzItNC44NS4wNzlzLTMuNTgyLS4wMDYtNC44NDgtLjA2bTkuNzgzLTE2LjE5MmExLjQ0IDEuNDQgMCAxIDAgMS40MzctMS40NDIgMS40NCAxLjQ0IDAgMCAwLTEuNDM3IDEuNDQyTTUuODM5IDEyLjAxMmE2LjE2MSA2LjE2MSAwIDEgMCAxMi4zMjMtLjAyNCA2LjE2MiA2LjE2MiAwIDAgMC0xMi4zMjMuMDI0TTggMTIuMDA4QTQgNCAwIDEgMSAxMi4wMDggMTYgNCA0IDAgMCAxIDggMTIuMDA4Ii8+PC9zdmc+" alt="Instagram"></a></div></div></div>KINGSTONE Laptops, Nairobi. Sample prices and specs. <br><small>Product photos are illustrative and sourced from <a href="https://unsplash.com/license" target="_blank" rel="noopener" style="color:inherit">Unsplash</a>; exact product images may differ.</small></footer>
 <aside id="cart" aria-label="Cart"><div class="buy"><h2>Your cart</h2><button class="ghost" id="close">Close</button></div><div id="items"></div><div class="buy"><span>Total</span><span class="price" id="total"></span></div><button id="checkout">Order on WhatsApp</button></aside>
 <dialog id="login"><form method="dialog" id="form"><h2>Log in</h2><input id="name" required placeholder="Your name"><input type="email" required placeholder="Email"><input type="password" required minlength="6" placeholder="Password (6+ characters)"><button>Log in</button> <button type="button" class="ghost" onclick="login.close()">Cancel</button></form></dialog>
-<button id="up" aria-label="Back to top" hidden>↑</button>
+<button id="up" aria-label="Back to laptops" hidden>↑</button>
 <div id="toast" role="status"></div>
 <dialog id="order"><form id="oform"><h2>Your order</h2>
 <input id="oname" required placeholder="Full name" aria-label="Full name">
@@ -321,7 +349,7 @@ function rotateProductPhotos(){
  [seen[turn++%seen.length]].forEach(img=>{
   if(img.dataset.busy==='1')return;
   const i=Number(img.dataset.productIndex),next=(Number(img.dataset.photoIndex||0)+1)%PHOTOS[i].length;
-  if(!holding&&Date.now()-touched>6000)showPhoto(img,next);
+  if(!holding&&!document.documentElement.classList.contains('calm')&&Date.now()-touched>6000)showPhoto(img,next);
  });
 }
 let holding=false,touched=0,fx=0;
@@ -404,9 +432,15 @@ $('#total').textContent=money(cart.reduce((a,x)=>a+x.q*x.price,0));
 $('#items').innerHTML=cart.map((x,i)=>`<div class="row"><img class="mini" alt="" src="${pic(x.n)}"><div><b>${x.n}</b><br>${x.r} RAM, ${x.s}<br>${money(x.price)}</div><div><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button> ${x.q} <button data-i="${i}" data-d="1" aria-label="Add one">+</button></div></div>`).join('')||'<p>Your cart is empty. Add a laptop to start.</p>';
 $('#uname').textContent=user;$('#userBtn').setAttribute('aria-label',user?'Log out':'Log in');save('cart',cart)}
 const price=c=>cost(c.dataset.i)+RAM[c.querySelector('.ram').value]+SSD[c.querySelector('.ssd').value];
-const toShop=()=>$('#shop').scrollIntoView({behavior:'smooth'});
+const toShop=()=>scrollTo({top:shopY(),behavior:'smooth'});
 $('#cats').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;cats();grid();toShop()}};
-$('#searchBtn').onclick=()=>{const q=$('#q');q.hidden=!q.hidden;if(q.hidden){q.value='';grid()}else{q.focus();toShop()}};
+$('#searchBtn').onclick=why=>{const q=$('#q'),sub=$('.sub'),opening=q.hidden||q.dataset.closing==='1',ease='cubic-bezier(.32,.72,0,1)',t={duration:240,easing:ease};
+q.getAnimations().forEach(a=>a.cancel());
+// layout changes once; only movement and fade are animated, which phones draw cheaply
+const slide=change=>{const y=sub.getBoundingClientRect().top;change();const d=y-sub.getBoundingClientRect().top;if(d)sub.animate([{transform:`translateY(${d}px)`},{transform:'none'}],t)};
+const away={opacity:0,transform:'translateY(-10px) scale(.94)'},here={opacity:1,transform:'none'};
+if(opening){q.dataset.closing='';slide(()=>q.hidden=false);q.animate([away,here],t).onfinish=()=>{q.focus({preventScroll:true});if(scrollY<shopY())toShop()}}
+else{q.dataset.closing='1';q.blur();q.animate([here,away],{...t,duration:180,fill:'forwards'}).onfinish=e=>{q.dataset.closing='';slide(()=>q.hidden=true);e.target.cancel();if(q.value&&why!=='scroll'){q.value='';grid()}}}};
 $('#filterBtn').onclick=()=>$('#filters').hidden=!$('#filters').hidden;
 $('#max').oninput=$('#screen').onchange=grid;
 $('#info').onclick=e=>{const {like,add}=e.target.closest('[data-like],[data-add]')?.dataset||{};if(add)return addToCart(+add,'8GB','256GB');if(like)return details(+like,'8GB','256GB');const u=e.target.dataset.src;if(u)showPhoto($('#big'),PHOTOS[$('#big').dataset.productIndex].indexOf(u))};
@@ -1014,7 +1048,7 @@ const h=document.querySelector('.sub'),top=document.querySelector('header'),$=id
 const lights=document.createElement('div');lights.className='lights';lights.setAttribute('aria-hidden','true');
 for(let n=0;n<14;n++){const b=document.createElement('i');b.style.setProperty('--c',colors[n%4]);b.style.setProperty('--n',n);lights.append(b)}
 h.append(lights);
-const fit=()=>document.documentElement.style.setProperty('--top',top.offsetHeight+'px');
+const fit=()=>h.style.setProperty('--top',top.offsetHeight+'px');
 addEventListener('resize',fit);fit();let idle;
 function flurry(){for(let n=0;n<7;n++){const f=document.createElement('span');f.className='flake';f.textContent='❄';
  f.style.cssText=`left:${Math.random()*95}%;font-size:${9+Math.random()*12}px;animation-delay:${Math.random()*.5}s;--x:${Math.random()*60-30}px`;
@@ -1026,7 +1060,7 @@ addEventListener('scroll',()=>{document.documentElement.classList.add('scrolling
  idle=setTimeout(()=>document.documentElement.classList.remove('scrolling'),160);
  const y=Math.max(0,scrollY),d=y-last;last=y;
  if(d*travel<0)travel=0;travel+=d;
- const busy=document.activeElement.id==='q'||$('q').value||!$('filters').hidden;
+ const busy=!$('q').hidden||$('q').value||!$('filters').hidden;
  if(y<80||busy||travel<-12)show();else if(travel>40)h.classList.add('away')},{passive:true});
 $('searchBtn').addEventListener('click',show);
 h.addEventListener('focusin',show);
@@ -1047,13 +1081,19 @@ x.drawImage(flake,s.x+Math.sin(s.a*.6)*8,s.y,s.z,s.z)}})();
 });
 })();
 $('#cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#grid').classList.toggle('two',b.dataset.n=='2');[...$('#cols').children].forEach(x=>x.classList.toggle('on',x==b))};
+// A swipe or wheel scroll closes the search; results stay on screen
+let fingerY=0;const scrolled=()=>{const q=$('#q');if(!q.hidden&&q.dataset.closing!=='1')$('#searchBtn').onclick('scroll')};
+addEventListener('touchstart',e=>fingerY=e.touches[0].clientY,{passive:true});
+addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-fingerY)>12&&!e.target.closest('#searchbox'))scrolled()},{passive:true});
+addEventListener('wheel',scrolled,{passive:true});
 // Back to top: acts on first touch, even while the page is still gliding
 let climbing=0;
-function goTop(){const root=document.documentElement,from=scrollY,t0=performance.now();cancelAnimationFrame(climbing);
+const shopY=()=>Math.max(0,$('#shop h2').getBoundingClientRect().top+scrollY-$('header').offsetHeight-$('.sub').offsetHeight-16);
+function goTop(){const to=shopY();const root=document.documentElement,from=scrollY,t0=performance.now();cancelAnimationFrame(climbing);
  root.style.overflow='hidden';requestAnimationFrame(()=>root.style.overflow='');
- const step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/600));scrollTo({top:from*Math.pow(1-p,3),behavior:'instant'});if(p<1)climbing=requestAnimationFrame(step)};climbing=requestAnimationFrame(step)}
+ const step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/600));scrollTo({top:to+(from-to)*Math.pow(1-p,3),behavior:'instant'});if(p<1)climbing=requestAnimationFrame(step)};climbing=requestAnimationFrame(step)}
 $('#up').onpointerdown=e=>{e.preventDefault();goTop()};$('#up').onclick=e=>{if(!e.detail)goTop()};
-addEventListener('scroll',()=>$('#up').hidden=scrollY<500,{passive:true});
+addEventListener('scroll',()=>$('#up').hidden=scrollY<shopY()+300,{passive:true});
 // Our own drop-down sheet instead of the phone's
 function label(s){s.nextElementSibling.textContent=s.options[s.selectedIndex]?.text||''}
 function enhance(){
@@ -1072,8 +1112,6 @@ addEventListener('pointermove',e=>{if(!start)return;const x=e.clientX-start.x,y=
 addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
 addEventListener('click',e=>{if(blocked&&e.target.closest('.pic')){e.stopPropagation();e.preventDefault()}blocked=false},true);
 addEventListener('contextmenu',e=>{if(e.target.closest('.pic'))e.preventDefault()});
-// Press ripple
-addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,summary,.card'))return;const r=document.createElement('span');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';(e.target.closest('dialog')||document.body).appendChild(r);setTimeout(()=>r.remove(),600)});
 // Our own form messages
 addEventListener('invalid',e=>{e.preventDefault();const f=e.target;if(!f.nextElementSibling?.matches('.err'))f.insertAdjacentHTML('afterend',`<small class="err">${f.value?'Please check this entry':'Please fill this in'}</small>`)},true);
 addEventListener('input',e=>{if(e.target.nextElementSibling?.matches('.err'))e.target.nextElementSibling.remove()});
@@ -1081,6 +1119,16 @@ addEventListener('input',e=>{if(e.target.nextElementSibling?.matches('.err'))e.t
 new MutationObserver(()=>{if($('#more').open){if(!history.state?.spec)history.pushState({spec:1},'')}else if(history.state?.spec)history.back()}).observe($('#more'),{attributes:true,attributeFilter:['open']});
 addEventListener('popstate',()=>$('#more').close());
 $('#more').appendChild(document.querySelector('body>footer').cloneNode(true));
+</script>
+<script>
+// While search opens or closes, everything else holds still, then carries on
+(()=>{const raf=window.requestAnimationFrame.bind(window),root=document.documentElement,header=document.querySelector('header');
+let calm=false,timer,waiting=[];
+window.requestAnimationFrame=fn=>raf(t=>calm?waiting.push(fn):fn(t));
+document.getElementById('searchBtn').addEventListener('click',()=>{clearTimeout(timer);calm=true;
+ timer=setTimeout(()=>{calm=false;waiting.splice(0).forEach(fn=>window.requestAnimationFrame(fn))},260)});
+// Keep the search row exactly below the header, whatever its height
+new ResizeObserver(()=>document.querySelector('.sub').style.setProperty('--top',header.getBoundingClientRect().height+'px')).observe(header,{box:'border-box'})})();
 </script>
 </body>
 </html>
