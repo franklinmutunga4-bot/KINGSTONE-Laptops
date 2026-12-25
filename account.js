@@ -29,4 +29,14 @@ q('#userBtn').onclick=()=>me?showOrders():q('#login').showModal();
 // record the order once the WhatsApp message has been opened
 q('#oform').addEventListener('submit',async()=>{if(q('#order').open||!me)return;const area=q('#area').value,row={name:q('#oname').value.trim(),phone:q('#phone').value.trim(),area,payment:q('#pay').value,items:cart.map(({n,r,s,q,price})=>({n,r,s,q,price})),total:sum()+FEES[area]};
  try{await api('/rest/v1/orders',row,'POST',await fresh())}catch(e){toast('Order not saved to history')}});
+// sign in with Google (PKCE: the returned code only works in the browser that asked for it)
+q('#ftitle').insertAdjacentHTML('afterend','<button type="button" id="google" class="ghost" style="width:100%;margin-bottom:10px">Continue with Google</button>');
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+q('#google').onclick=async()=>{try{const v=b64(crypto.getRandomValues(new Uint8Array(32)));sessionStorage.setItem('pkce',v);
+ const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.href=url+'/auth/v1/authorize?provider=google&code_challenge='+c+'&code_challenge_method=s256&redirect_to='+encodeURIComponent(location.origin+location.pathname)}catch(e){q('#ferr').textContent='Google sign-in needs the live https site.'}};
+(async()=>{const p=new URLSearchParams(location.search),code=p.get('code'),v=sessionStorage.getItem('pkce');
+ if(p.get('error_description'))toast(p.get('error_description'));
+ if(!code||!v)return;sessionStorage.removeItem('pkce');history.replaceState(history.state,'',location.pathname);
+ try{const s=session(await api('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:v}));s.admin=(await api('/rest/v1/admins?select=user_id',null,null,s.token)).length>0;keep(s);toast(s.admin?'Owner view is on':'Welcome, '+s.name)}catch(e){toast('Google sign-in failed: '+e.message)}})();
 if(me){keep(me);fresh().catch(()=>{})}else if(user)keep(null)})();
