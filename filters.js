@@ -1,0 +1,24 @@
+// Extra shop filters, in order of importance
+(()=>{const box=document.getElementById('filters'),E=id=>document.getElementById(id);
+const sel=(id,label,opts,wide)=>`<label class="${wide?'wide':''}">${label}<select id="${id}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
+const any=['','Any'],gb=a=>[any,...a.map(n=>[n,n>=1024?n/1024+'TB':n+'GB'])];
+box.insertAdjacentHTML('afterbegin',sel('ftype','Shop for',[['','Everything'],['laptop','All laptops'],['gaming','Gaming laptops'],['business','Business laptops'],['notebook','Notebooks'],['desktop','Desktops'],['monitor','Screen monitors'],['accessory','All accessories'],['charger','Laptop chargers'],['battery','Laptop batteries'],['screen','Laptop screens']],1));
+const price=E('max').closest('label'),screen=E('screen').closest('label');price.classList.add('wide');
+E('ftype').closest('label').after(price);
+price.insertAdjacentHTML('afterend',sel('fcond','Condition',[any,['new','Brand new'],['refurb','Refurbished only']],1)+sel('fram','RAM (at least)',gb([4,8,16,32,64]))+sel('fssd','Storage (at least)',gb([128,256,512,1024,2048])));
+box.append(screen);box.insertAdjacentHTML('beforeend','<fieldset class="wide"><legend>Year</legend><div>'+sel('yfrom','From',[any])+sel('yto','To',[any])+'</div></fieldset>');
+const meta=id=>window.META?.[id]||{},type=m=>m.type||'notebook',pc=t=>['gaming','business','notebook','desktop'].includes(t);
+window.match=id=>{const m=meta(id),t=type(m),v=k=>E(k).value,w=v('ftype');
+ if(w&&!(w=='laptop'?['gaming','business','notebook'].includes(t):w=='accessory'?['charger','battery','screen'].includes(t):t==w))return false;
+ if(v('fcond')&&(m.cond||'new')!=v('fcond'))return false;
+ if(+v('fram')&&!(+m.ram>=+v('fram')))return false;if(+v('fssd')&&!(+m.storage>=+v('fssd')))return false;
+ if(+v('yfrom')&&!(+m.year>=+v('yfrom')))return false;if(+v('yto')&&!(m.year&&+m.year<=+v('yto')))return false;return true};
+window.spec=(x,end='',start='')=>{const p=P.find(p=>p[1]==x.n);return p&&!pc(type(meta(p[2])))?'':start+x.r+' RAM, '+x.s+end};
+const fill=()=>{const m=E('max');m.style.setProperty('--p',(m.value-m.min)/(m.max-m.min||1)*100+'%')};
+box.addEventListener('input',()=>{fill();grid()});box.addEventListener('change',grid);
+window.setupFilters=()=>{const c=P.map((p,i)=>cost(i)),m=E('max'),hi=c.length?Math.max(...c):0,lo=c.length?Math.min(...c):0;
+ m.step=1000;m.min=hi-Math.ceil((hi-lo)/1000)*1000;m.max=m.value=hi;fill();
+ const years=[...new Set(Object.values(window.META||{}).map(x=>+x.year).filter(Boolean))].sort((a,b)=>b-a);
+ for(const id of ['yfrom','yto']){E(id).innerHTML='<option value="">Any</option>'+years.map(y=>`<option>${y}</option>`).join('');if(window.label&&E(id).dataset.own)label(E(id))}};
+new MutationObserver(()=>document.querySelectorAll('#grid .card').forEach(c=>c.classList.toggle('nopc',!pc(type(meta(P[c.dataset.i]?.[2])))))).observe(E('grid'),{childList:true});
+enhance();setupFilters()})();

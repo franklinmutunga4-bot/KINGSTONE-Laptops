@@ -252,6 +252,23 @@ header .bar button,.sub nav.bar button{box-shadow:0 4px 10px #0c133040,0 1px 2px
 #filterBtn{position:relative;z-index:1;margin-bottom:10px}
 .sub #cats{margin-left:-14px;padding:6px 4vw 16px 14px;scroll-padding:0 4vw}
 .sub #filters{padding:0 4vw 8px}
+/* card: only the pickers themselves block the specs tap */
+.card .opts label{width:fit-content;max-width:100%;justify-self:start;align-self:flex-start}
+/* one sheet of glass behind header and filter row */
+header{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+header::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:calc(100% + var(--subh,70px));background:#ffffff99;-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);box-shadow:0 10px 24px #0c13301f;pointer-events:none}
+body:has(.sub.away) header::before{height:100%}
+.sub{z-index:9!important}.sub::before{display:none}
+.sub #filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:60vh;overflow:auto;overscroll-behavior:contain}.sub #filters[hidden]{display:none}
+#filters label,#filters fieldset{background:#fff;border:1px solid #e3e7ee;border-radius:16px;padding:10px 12px;margin:0;min-width:0!important;font-weight:600}
+#filters .wide{grid-column:1/-1}#filters legend{float:left;width:100%;font-weight:700}#filters fieldset div{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:8px}#filters fieldset label{border:0;padding:4px 0}
+#filters .pick{display:block;width:100%;margin-top:4px}
+#max{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;padding:0;border:0}
+#max::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#2447f5,#7b3fe4) 0/var(--p,100%) 100% no-repeat,#e3e7ee}
+#max::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:6px solid #2447f5;box-shadow:0 3px 10px #0c133055}
+#max::-moz-range-track{height:8px;border-radius:9px;background:#e3e7ee}#max::-moz-range-progress{height:8px;border-radius:9px;background:#2447f5}
+.card.nopc .opts,.card.nopc .spec{display:none!important}
+body:has(#ownerpage[open])>:not(dialog){visibility:hidden}
 </style>
 </head>
 <body id="top">
@@ -382,7 +399,7 @@ let turn=0;
 setInterval(rotateProductPhotos,250);
 function grid(){
 const max=+$('#max').value,size=$('#screen').value;$('#maxv').textContent=money(max);
-let list=P.map((p,i)=>[...p,i]).filter(p=>(cat=='All'||p[0]==cat)&&p[1].toLowerCase().includes($('#q').value.toLowerCase())&&cost(p[5])<=max&&(!size||(SPEC[p[5]][0]>=15)==(size=='l')));
+let list=P.map((p,i)=>[...p,i]).filter(p=>(cat=='All'||p[0]==cat)&&p[1].toLowerCase().includes($('#q').value.toLowerCase())&&cost(p[5])<=max&&window.match?.(p[2])!==false&&(!size||(SPEC[p[5]][0]>=15)==(size=='l')));
 const s=$('#sort').value,by={disc:(a,b)=>DISC[b[5]]-DISC[a[5]],low:(a,b)=>cost(a[5])-cost(b[5]),high:(a,b)=>cost(b[5])-cost(a[5]),pop:(a,b)=>POP[b[5]]-POP[a[5]]}[s];if(by)list.sort(by);
 $('#grid').innerHTML=list.map(([b,n,img,price,d,i])=>`<article class="card" data-i="${i}">
 <div class="pic"><img data-product-index="${i}" data-photo-index="0" src="${PHOTOS[i][0]}" alt="${n} product photo" loading="lazy" onerror="this.style.display=\'none\'"></div>
@@ -439,7 +456,7 @@ $('#addInfo').onclick=()=>{$('#more').close();addToCart(i,r,s)};if(!$('#more').o
 function draw(){
 $('#count').textContent=cart.reduce((a,x)=>a+x.q,0);
 $('#total').textContent=money(cart.reduce((a,x)=>a+x.q*x.price,0));
-$('#items').innerHTML=cart.map((x,i)=>`<div class="row"><img class="mini" alt="" src="${pic(x.n)}"><div><b>${x.n}</b><br>${x.r} RAM, ${x.s}<br>${money(x.price)}</div><div><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button> ${x.q} <button data-i="${i}" data-d="1" aria-label="Add one">+</button></div></div>`).join('')||'<p>Your cart is empty. Add a laptop to start.</p>';
+$('#items').innerHTML=cart.map((x,i)=>`<div class="row"><img class="mini" alt="" src="${pic(x.n)}"><div><b>${x.n}</b><br>${window.spec?spec(x,'<br>'):''}${money(x.price)}</div><div><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button> ${x.q} <button data-i="${i}" data-d="1" aria-label="Add one">+</button></div></div>`).join('')||'<p>Your cart is empty. Add a laptop to start.</p>';
 $('#uname').textContent=user;$('#userBtn').setAttribute('aria-label',user?'Log out':'Log in');save('cart',cart)}
 const price=c=>cost(c.dataset.i)+RAM[c.querySelector('.ram').value]+SSD[c.querySelector('.ssd').value];
 const toShop=()=>scrollTo({top:shopY(),behavior:'smooth'});
@@ -473,7 +490,7 @@ $('#addr').oninput=()=>$('#addr').setCustomValidity('');
 $('#checkout').onclick=()=>{if(!cart.length)return toast('Your cart is empty');if(window.SHOP?.url&&!window.CATALOG_OK)return toast('Prices not loaded yet. Check your connection and reload.');$('#cart').classList.remove('open');$('#oname').value=$('#oname').value||user;showSum();$('#order').showModal()};
 $('#oform').onsubmit=e=>{e.preventDefault();const area=$('#area').value;
 if(area!='Pick up at shop'&&!$('#addr').value.trim()){$('#addr').setCustomValidity('Add your delivery location');return $('#addr').reportValidity()}
-const msg=['Hello KINGSTONE, I would like to order:',...cart.map(x=>`${x.q} x ${x.n}, ${x.r} RAM, ${x.s}: ${money(x.q*x.price)}`),
+const msg=['Hello KINGSTONE, I would like to order:',...cart.map(x=>`${x.q} x ${x.n}${window.spec?spec(x,'',', '):''}: ${money(x.q*x.price)}`),
 `${area}: ${money(FEES[area])}`,`Total: ${money(sum()+FEES[area])}`,`Payment: ${$('#pay').value}`,
 `Name: ${$('#oname').value.trim()}`,`Phone: ${$('#phone').value.trim()}`,`Location: ${$('#addr').value.trim()||'-'}`].join('\n');
 window.open(`https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent(msg)}`,'_blank');$('#order').close();toast('Press send in WhatsApp to place your order')};
@@ -1134,13 +1151,15 @@ $('#more').appendChild(document.querySelector('body>footer').cloneNode(true));
 // While search opens or closes, everything else holds still, then carries on
 (()=>{const raf=window.requestAnimationFrame.bind(window),root=document.documentElement,header=document.querySelector('header');
 let calm=false,timer,waiting=[];
-window.requestAnimationFrame=fn=>raf(t=>calm?waiting.push(fn):fn(t));
+window.requestAnimationFrame=fn=>raf(t=>calm||document.querySelector('#ownerpage[open]')?waiting.push(fn):fn(t));
 document.getElementById('searchBtn').addEventListener('click',()=>{clearTimeout(timer);calm=true;
  timer=setTimeout(()=>{calm=false;waiting.splice(0).forEach(fn=>window.requestAnimationFrame(fn))},260)});
+document.addEventListener('close',e=>{if(e.target.id=='ownerpage')waiting.splice(0).forEach(fn=>window.requestAnimationFrame(fn))},true);
 // Keep the search row exactly below the header, whatever its height
-new ResizeObserver(()=>document.querySelector('.sub').style.setProperty('--top',header.getBoundingClientRect().height+'px')).observe(header,{box:'border-box'})})();
+const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setProperty('--top',header.getBoundingClientRect().height+'px');header.style.setProperty('--subh',sb.offsetHeight+'px')});ro.observe(header,{box:'border-box'});ro.observe(sb)})();
 </script>
 <script src="config.js"></script>
+<script src="filters.js"></script>
 <script src="load.js"></script>
 <script src="owner.js"></script>
 <script src="account.js"></script>
