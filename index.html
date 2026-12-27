@@ -268,7 +268,6 @@ body:has(.sub.away) header::before{height:100%}
 #max::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:6px solid #2447f5;box-shadow:0 3px 10px #0c133055}
 #max::-moz-range-track{height:8px;border-radius:9px;background:#e3e7ee}#max::-moz-range-progress{height:8px;border-radius:9px;background:#2447f5}
 .card.nopc .opts,.card.nopc .spec{display:none!important}
-body:has(#ownerpage[open])>:not(dialog){visibility:hidden}
 </style>
 </head>
 <body id="top">
@@ -363,6 +362,12 @@ let cart=load('cart',[]),user=load('user',''),cat='All',timer;
 const pic=n=>(PHOTOS[P.findIndex(p=>p[1]==n)]||[''])[0];
 function toast(t){const el=$('#toast');(document.querySelector('dialog[open]:not(.closing)')||document.body).appendChild(el);el.textContent=t;const n=t.replace(' added to cart','');if(n!=t){const m=new Image();m.src=pic(n);m.alt=n;el.prepend(m)}el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2500)}
 const opts=o=>Object.keys(o).map(k=>`<option>${k}</option>`).join('');
+// each laptop starts at its own RAM and storage (set in Admin); upgrades cost the difference
+const size=n=>n>=1024?n/1024+'TB':n+'GB',gbs=k=>parseInt(k)*(k.endsWith('TB')?1024:1);
+const baseOf=(i,f,d)=>{const n=+window.META?.[P[i]?.[2]]?.[f];return n?size(n):d},defR=i=>baseOf(i,'ram','8GB'),defS=i=>baseOf(i,'storage','256GB');
+const val=(T,k)=>T[k]??Math.max(0,...Object.keys(T).filter(x=>gbs(x)<gbs(k)).map(x=>T[x]));
+const choices=(T,b)=>Object.fromEntries([b,...Object.keys(T).filter(k=>gbs(k)>gbs(b))].map(k=>[k,0]));
+const extra=(i,r,s)=>val(RAM,r)-val(RAM,defR(i))+val(SSD,s)-val(SSD,defS(i));
 function cats(){$('#cats').innerHTML=['All',...new Set(P.map(p=>p[0]))].map(c=>`<button class="${c==cat?'on':''}" data-c="${c}">${c}</button>`).join('')}
 // screen inches, processor, graphics, weight (sample figures)
 const SPEC=[[13.6,'Apple M-series','Apple integrated','1.24 kg'],[14.2,'Apple M-series Pro','Apple integrated','1.6 kg'],[14,'Intel Core Ultra 7','Intel integrated','1.1 kg'],[14,'AMD Ryzen 5','AMD Radeon','1.5 kg'],[14,'Intel Core Ultra 7','Intel Arc','1.45 kg'],[15.6,'Intel Core i5','Intel Iris Xe','1.75 kg'],[13.4,'Intel Core Ultra 7','Intel Arc','1.2 kg'],[15.6,'Intel Core i5','Intel integrated','1.65 kg'],[14,'AMD Ryzen 9','NVIDIA GeForce RTX','1.6 kg'],[14,'Intel Core Ultra 5','Intel Arc','1.3 kg'],[13.8,'Snapdragon X','Qualcomm Adreno','1.34 kg'],[15.6,'Intel Core i7','NVIDIA GeForce RTX','2.25 kg']];
@@ -404,7 +409,7 @@ const s=$('#sort').value,by={disc:(a,b)=>DISC[b[5]]-DISC[a[5]],low:(a,b)=>cost(a
 $('#grid').innerHTML=list.map(([b,n,img,price,d,i])=>`<article class="card" data-i="${i}">
 <div class="pic"><img data-product-index="${i}" data-photo-index="0" src="${PHOTOS[i][0]}" alt="${n} product photo" loading="lazy" onerror="this.style.display=\'none\'"></div>
 <h3>${n}</h3><p class="spec">${d}</p>
-<div class="opts"><label>RAM<select class="ram">${opts(RAM)}</select></label><label>Storage<select class="ssd">${opts(SSD)}</select></label></div>
+<div class="opts"><label>RAM<select class="ram">${opts(choices(RAM,defR(i)))}</select></label><label>Storage<select class="ssd">${opts(choices(SSD,defS(i)))}</select></label></div>
 <button class="ghost view">View specs and photos</button>
 <div class="buy"><span><span class="price">${money(cost(i))}</span>${was(i)}</span><button class="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.4L20 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M13 9v5M10.500 11.500h5"/></svg>Add to cart</button></div></article>`).join('')||`<p>${window.SHOPMSG||'No laptop matches. Raise the max price or choose All.'}</p>`;
 document.querySelectorAll('.card').forEach(c=>{const k=picks[c.dataset.i];if(k){c.querySelector('.ram').value=k[0];c.querySelector('.ssd').value=k[1];c.querySelector('.price').textContent=money(price(c))}})}
@@ -429,7 +434,7 @@ const INFO=[
 ['Intel Core Ultra 5 125H (Series 1), 14 cores','1.2 GHz base, up to 4.5 GHz',2,'Intel Arc: photo editing, light video and casual games.','14-inch IPS or OLED, 1920×1200 or higher','Two stereo speakers','2 Thunderbolt 4 (40Gb/s); 2 USB-A (5Gb/s); HDMI 2.1; microSD; headphone jack','Wi-Fi 6E, Bluetooth 5.3','Aluminium',0,1,'g4','value buyers who want something light'],
 ['Snapdragon X Plus or Elite (ARM), 10 or 12 cores','about 3.4–4.0 GHz',2,'Qualcomm Adreno: video and light editing.','13.8-inch touchscreen, 2304×1536, up to 120Hz, about 600 nits','Speakers with Dolby Atmos: clear and balanced','2 USB4 (40Gb/s); 1 USB-A; Surface Connect (charging); headphone jack','Wi-Fi 7, Bluetooth 5.4','Aluminium',0,1,'g4','long battery life and office work'],
 ['Intel Core i7-13620H (13th Gen), 10 cores','2.4 GHz base, up to 4.9 GHz',3,'NVIDIA GeForce RTX 4060 class (8GB): high-setting gaming and 3D rendering.','15.6-inch IPS, 1920×1080, 144Hz: smooth motion','Two speakers for games and films','1 USB-C (5Gb/s); 2 USB-A (5Gb/s); 1 USB 2.0; HDMI 2.1; Ethernet LAN (1Gb/s); headphone jack','Wi-Fi 6E, Bluetooth 5.3','Plastic',1,1,'g4','gaming and 3D work on a budget']];
-function addToCart(i,r,s){const n=P[i][1],x=cart.find(x=>x.n==n&&x.r==r&&x.s==s);x?x.q++:cart.push({n,r,s,q:1,price:cost(i)+RAM[r]+SSD[s]});draw();toast(n+' added to cart')}
+function addToCart(i,r,s){const n=P[i][1],x=cart.find(x=>x.n==n&&x.r==r&&x.s==s);x?x.q++:cart.push({n,r,s,q:1,price:cost(i)+extra(i,r,s)});draw();toast(n+' added to cart')}
 function details(i,r,s){
 const [b,n]=P[i],[sc,,,kg]=SPEC[i],[cpu,ghz,lv,gpu,screen,sound,ports,net,body,ramUp,ssdUp,ssd,who]=INFO[i],src=PHOTOS[i],flip=INFO[i][13]??i==4,gb=parseInt(r);
 const ramText=gb<16?'great for documents, browsing and streaming':gb<32?'comfortable for multitasking, coding and photo or video editing':'room for 4K editing, virtual machines and very large projects';
@@ -438,7 +443,7 @@ const sect=(t,x)=>`<h3>${t}</h3><p>${x}</p>`;
 const like=P.map((p,k)=>k).filter(k=>k!=i).sort((x,y)=>(INFO[y][2]==lv)-(INFO[x][2]==lv)||Math.abs(cost(x)-cost(i))-Math.abs(cost(y)-cost(i))).slice(0,4);
 $('#info').innerHTML=`<h2>${n}</h2><div class="pic"><div class="ph"><img id="big" data-product-index="${i}" data-photo-index="0" src="${src[0]}" alt="${n} product photo" onerror="this.style.display='none'"></div></div>
 <div class="thumbs">${src.map((u,k)=>`<button class="ghost" data-src="${u}">Photo ${k+1}</button>`).join('')}</div>
-<p class="price">${money(cost(i)+RAM[r]+SSD[s])}</p>${was(i)}
+<p class="price">${money(cost(i)+extra(i,r,s))}</p>${was(i)}
 `
 +sect('Processor',`${cpu}, ${ghz}. It handles: ${LVL[lv]}`)
 +sect('RAM: '+r,`${r} is ${ramText}. ${ramUp?'Upgradable through its RAM slots.':''}`)
@@ -458,7 +463,7 @@ $('#count').textContent=cart.reduce((a,x)=>a+x.q,0);
 $('#total').textContent=money(cart.reduce((a,x)=>a+x.q*x.price,0));
 $('#items').innerHTML=cart.map((x,i)=>`<div class="row"><img class="mini" alt="" src="${pic(x.n)}"><div><b>${x.n}</b><br>${window.spec?spec(x,'<br>'):''}${money(x.price)}</div><div><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button> ${x.q} <button data-i="${i}" data-d="1" aria-label="Add one">+</button></div></div>`).join('')||'<p>Your cart is empty. Add a laptop to start.</p>';
 $('#uname').textContent=user;$('#userBtn').setAttribute('aria-label',user?'Log out':'Log in');save('cart',cart)}
-const price=c=>cost(c.dataset.i)+RAM[c.querySelector('.ram').value]+SSD[c.querySelector('.ssd').value];
+const price=c=>cost(c.dataset.i)+extra(c.dataset.i,c.querySelector('.ram').value,c.querySelector('.ssd').value);
 const toShop=()=>scrollTo({top:shopY(),behavior:'smooth'});
 $('#cats').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;cats();grid();toShop()}};
 $('#searchBtn').onclick=why=>{const q=$('#q'),sub=$('.sub'),opening=q.hidden||q.dataset.closing==='1',ease='cubic-bezier(.32,.72,0,1)',t={duration:240,easing:ease};
@@ -470,7 +475,7 @@ if(opening){q.dataset.closing='';slide(()=>q.hidden=false);q.animate([away,here]
 else{q.dataset.closing='1';q.blur();q.animate([here,away],{...t,duration:180,fill:'forwards'}).onfinish=e=>{q.dataset.closing='';slide(()=>q.hidden=true);e.target.cancel();if(q.value&&why!=='scroll'){q.value='';grid()}}}};
 $('#filterBtn').onclick=()=>$('#filters').hidden=!$('#filters').hidden;
 $('#max').oninput=$('#screen').onchange=grid;
-$('#info').onclick=e=>{const {like,add}=e.target.closest('[data-like],[data-add]')?.dataset||{};if(add)return addToCart(+add,'8GB','256GB');if(like)return details(+like,'8GB','256GB');const u=e.target.dataset.src;if(u)showPhoto($('#big'),PHOTOS[$('#big').dataset.productIndex].indexOf(u))};
+$('#info').onclick=e=>{const {like,add}=e.target.closest('[data-like],[data-add]')?.dataset||{};if(add)return addToCart(+add,defR(+add),defS(+add));if(like)return details(+like,defR(+like),defS(+like));const u=e.target.dataset.src;if(u)showPhoto($('#big'),PHOTOS[$('#big').dataset.productIndex].indexOf(u))};
 $('#q').oninput=grid;$('#sort').onchange=grid;
 $('#grid').onchange=e=>{const c=e.target.closest('.card');c.querySelector('.price').textContent=money(price(c));picks[c.dataset.i]=[c.querySelector('.ram').value,c.querySelector('.ssd').value]};
 $('#grid').onclick=e=>{const card=e.target.closest('.card');if(!card)return;if(!e.target.closest('.add,select,label'))return details(+card.dataset.i,card.querySelector('.ram').value,card.querySelector('.ssd').value);if(!e.target.closest('.add'))return;const c=e.target.closest('.card'),n=P[c.dataset.i][1],r=c.querySelector('.ram').value,s=c.querySelector('.ssd').value;
@@ -1160,6 +1165,7 @@ const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setP
 </script>
 <script src="config.js"></script>
 <script src="filters.js"></script>
+<script src="sheets.js"></script>
 <script src="load.js"></script>
 <script src="owner.js"></script>
 <script src="account.js"></script>

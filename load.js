@@ -11,6 +11,7 @@ window.SHOPMSG=rows.length?'':'No laptops in stock right now. Please check back 
 const used={};let changed=false;
 cart=cart.filter(c=>{const i=P.findIndex(p=>p[1]==c.n);if(i<0){changed=true;return false}
  const s=window.STOCK[c.n];if(s!=null){const q=Math.min(c.q,Math.max(0,s-(used[c.n]||0)));if(q!=c.q){c.q=q;changed=true}used[c.n]=(used[c.n]||0)+q}
- const now=cost(i)+RAM[c.r]+SSD[c.s];if(now!=c.price){c.price=now;changed=true}return c.q>0});
+ if(gbs(c.r)<gbs(defR(i))){c.r=defR(i);changed=true}if(gbs(c.s)<gbs(defS(i))){c.s=defS(i);changed=true}
+ const now=cost(i)+extra(i,c.r,c.s);if(now!=c.price){c.price=now;changed=true}return c.q>0});
 setupFilters();cats();grid();draw();enhance();if(changed)toast('Your cart was updated to current prices and stock')}
 catch(e){console.warn('Could not load laptops',e);window.SHOPMSG='Could not load laptops. Check your connection and reload.';grid()}})();

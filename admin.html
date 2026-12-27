@@ -8,7 +8,7 @@
 // same bottom sheet as the shop, instead of the phone's own list
 new MutationObserver(()=>document.querySelectorAll('select:not([data-own])').forEach(s=>{s.dataset.own=1;s.style.display='none';const b=document.createElement('button');b.type='button';b.className='pick';b.textContent=s.options[s.selectedIndex]?.text||'';s.after(b);
  b.onclick=e=>{e.preventDefault();e.stopPropagation();const d=document.getElementById('sheet');d.replaceChildren(...[...s.options].map((o,k)=>{const x=document.createElement('button');x.type='button';x.textContent=o.text;if(k==s.selectedIndex)x.className='on';x.onclick=()=>{s.selectedIndex=k;b.textContent=o.text;d.close()};return x}));d.onclick=e=>{if(e.target==d)d.close()};d.showModal()}})).observe(document.body,{childList:true,subtree:true});
-</script><script src="config.js"></script><script>
+</script><script src="sheets.js"></script><script src="config.js"></script><script>
 const $=s=>document.querySelector(s),{url,key}=window.SHOP;let token='',rows=[],editing=null,photos=[];
 const say=t=>$('#msg').textContent=t,esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function api(path,opt={}){const r=await fetch(url+path,{...opt,headers:{apikey:key,...(token&&{Authorization:'Bearer '+token}),...opt.headers}});const t=await r.text(),d=t?JSON.parse(t):null;
