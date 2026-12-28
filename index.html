@@ -1102,17 +1102,6 @@ h.classList.add('arrive');
 </script>
 
 <script>
-(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-const flake=document.createElement('canvas');flake.width=flake.height=64;
-const f=flake.getContext('2d');f.font='48px sans-serif';f.textAlign='center';f.textBaseline='middle';f.fillStyle='#fff';f.shadowColor='#4f8cff';f.shadowBlur=8;f.fillText('❄\uFE0E',32,34);
-document.querySelectorAll('.snow').forEach(c=>{const x=c.getContext('2d');
-let W,H,last=0;const size=()=>{if(c.width===c.clientWidth&&c.height===c.clientHeight)return;W=c.width=c.clientWidth;H=c.height=c.clientHeight};addEventListener('resize',size);size();
-const all=Array.from({length:28},()=>({x:Math.random()*W,y:Math.random()*H,z:7+Math.random()*9,a:Math.random()*7}));
-(function fall(t=0){requestAnimationFrame(fall);const dt=(t-last)/1000;if(dt<1/24)return;last=t;if(!c.offsetWidth||document.hidden)return;size();const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||document.querySelector('dialog[open]'))return;x.clearRect(0,0,W,H);
-for(const s of all){s.a+=Math.min(dt,.1);s.y+=s.z*Math.min(dt,.1)*1.3;if(s.y>H){s.y=-s.z;s.x=Math.random()*W}
-x.drawImage(flake,s.x+Math.sin(s.a*.6)*8,s.y,s.z,s.z)}})();
-});
-})();
 $('#cols').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#grid').classList.toggle('two',b.dataset.n=='2');[...$('#cols').children].forEach(x=>x.classList.toggle('on',x==b))};
 // A swipe or wheel scroll closes the search; results stay on screen
 let fingerY=0;const scrolled=()=>{const q=$('#q');if(!q.hidden&&q.dataset.closing!=='1')$('#searchBtn').onclick('scroll')};
