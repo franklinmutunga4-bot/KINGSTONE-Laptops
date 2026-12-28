@@ -1,3 +1,5 @@
+// one settings request, shared by the decorations, posters and display switches
+let settingsOnce;window.getSettings=()=>settingsOnce||=fetch(window.SHOP.url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:window.SHOP.key}}).then(r=>r.ok?r.json():null);
 // ===== filters =====
 try{
 // Extra shop filters, in order of importance
@@ -91,7 +93,7 @@ function start(key){clearTimeout(hide);['holdeco','holmsg'].forEach(i=>document.
   if(xmas){d.className='glow';d.style.setProperty('--glow',svg(bulbs()))}document.querySelector('.sub')?.append(d)}
  document.body.insertAdjacentHTML('beforeend',`<div id="holmsg" role="status" style="--a:${col[1]||'#0c1330'};--b:${col[2]||'#2447f5'}">${text}</div>`);
  const msg=document.getElementById('holmsg');if(key=='goodfriday')msg.style.background='#2b2140';hide=setTimeout(()=>msg.style.opacity=0,9000)}
-const check=()=>{const t=today(),k=new URLSearchParams(location.search).has('holiday')?t:allowed(t);if(k!==now)start(now=k)};now=undefined;check();setInterval(check,60000);const {url,key}=window.SHOP||{};if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}}).then(r=>r.ok?r.json():null).then(r=>{if(r?.[0]){cfg=r[0].data;check()}}).catch(()=>{})})();
+const check=()=>{const t=today(),k=new URLSearchParams(location.search).has('holiday')?t:allowed(t);if(k!==now)start(now=k)};now=undefined;check();setInterval(check,60000);const {url,key}=window.SHOP||{};if(url)getSettings().then(r=>{if(r?.[0]){cfg=r[0].data;check()}}).catch(()=>{})})();
 
 }catch(e){console.error("holidays",e)};
 
@@ -119,7 +121,7 @@ function show(list){clearInterval(timer);document.getElementById('posters')?.rem
  timer=setInterval(()=>{if(document.hidden||Date.now()-touched<8000||r.getBoundingClientRect().bottom<0||document.querySelector('dialog[open]')||r.children.length<2)return;
   const w=r.children[0].offsetWidth+14,end=r.scrollLeft+r.clientWidth>=r.scrollWidth-10;r.scrollTo({left:end?0:r.scrollLeft+w,behavior:'smooth'})},5000)}
 show(window.load?.('look',null)?.posters);
-if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}}).then(r=>r.ok?r.json():null).then(r=>{if(r?.[0])show(r[0].data.posters)}).catch(()=>{})})();
+if(url)getSettings().then(r=>{if(r?.[0])show(r[0].data.posters)}).catch(()=>{})})();
 
 }catch(e){console.error("posters",e)};
 
@@ -263,11 +265,11 @@ const left=n=>window.STOCK?.[n],tags=()=>document.querySelectorAll('#grid .card,
 addEventListener('click',e=>{const b=e.target.closest('.add,[data-add],#addInfo,[data-d="1"]');if(!b)return;const n=b.dataset.d?cart[b.dataset.i]?.n:P[b.dataset.add??(b.id=='addInfo'?$('#big').dataset.productIndex:b.closest('.card').dataset.i)]?.[1],s=left(n);
 if(s!=null&&cart.filter(c=>c.n==n).reduce((a,c)=>a+c.q,0)>=s){e.stopImmediatePropagation();toast(+s?'Only '+s+' left':'Out of stock')}},true);
 // owner's display settings
-const apply=c=>{if(!c)return;Object.entries({'no-3d':'hero3d','no-xmas':'xmas','no-snow':'snow','no-lights':'lights','no-alerts':'alerts','no-offers':'offers'}).forEach(([k,v])=>B.classList.toggle(k,v=='hero3d'?c[v]!==true:c[v]===false||(c.christmas===false&&['xmas','snow','lights'].includes(v))));
+const apply=c=>{if(!c)return;if(c.hero3d===true&&!c.posters?.length)window.load3D?.();Object.entries({'no-3d':'hero3d','no-xmas':'xmas','no-snow':'snow','no-lights':'lights','no-alerts':'alerts','no-offers':'offers'}).forEach(([k,v])=>B.classList.toggle(k,v=='hero3d'?c[v]!==true:c[v]===false||(c.christmas===false&&['xmas','snow','lights'].includes(v))));
 const o=$('#offers');if(c.head!=null)o.querySelector('h2').textContent=c.head;if(c.sub!=null)o.querySelector('h2+p').textContent=c.sub;
 if(c.deals)o.querySelector('.deals').replaceChildren(...c.deals.map(d=>{const a=document.createElement('article');[['span',d.i],['h3',d.t],['p',d.d]].forEach(([g,v])=>{const el=document.createElement(g);el.textContent=v;a.append(el)});return a}))};
 apply(load('look',null));const {url,key}=window.SHOP||{};
-if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}}).then(r=>r.ok?r.json():null).then(r=>{if(r?.[0]){apply(r[0].data);save('look',r[0].data)}}).catch(()=>{})})();
+if(url)getSettings().then(r=>{if(r?.[0]){apply(r[0].data);save('look',r[0].data)}}).catch(()=>{})})();
 
 }catch(e){console.error("upgrade",e)};
 
@@ -285,3 +287,6 @@ body.owner #ownerbar{background:#12372a;color:#fff;border:0}body.owner #ownerbar
 #fsheet #freset{box-shadow:0 4px 14px #10182840}</style>`);
 document.getElementById('info').addEventListener('click',e=>{if(e.target.closest('[data-like]')&&!e.target.closest('[data-add]'))document.getElementById('info').animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.32,.72,0,1)'})});
 }catch(e){console.error(e)}
+
+// pause endless animations in parts of the page that are off screen
+try{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.hero,#offers,#shop,footer').forEach(el=>io.observe(el))}catch(e){console.error(e)}

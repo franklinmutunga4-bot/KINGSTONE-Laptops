@@ -272,6 +272,11 @@ body:has(.sub.away) header::before{height:100%}
 .card.nopc .opts,.card.nopc .spec{display:none!important}
 .card{content-visibility:auto;contain-intrinsic-size:auto 420px}.help,.offers,body>footer{content-visibility:auto;contain-intrinsic-size:auto 600px}
 </style>
+<style>
+*,*::before,*::after,::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:not(.owner) header::before,body:not(.owner) .sub::before{background:#fffffff2!important}
+.rest,.rest *,.rest::before,.rest::after,.rest *::before,.rest *::after,html:has(dialog[open]) :is(.wa,.wa::after,#holdeco::after){animation-play-state:paused!important}
+</style>
 </head>
 <body id="top">
 <div id="intro" role="status" aria-label="Loading KINGSTONE"><div id="ilap"><div id="ilid"></div><div id="ibase"></div></div><div id="imark"></div><i></i></div>
@@ -395,11 +400,11 @@ function showPhoto(img,k,dir=1){
   if(+img.dataset.photoIndex!=k)return;
   box.querySelectorAll('.ghostpic').forEach(x=>x.remove());img.src=url;img.style.display='';
   const t={duration:750,easing:'cubic-bezier(.7,0,.2,1)',fill:'both'};
-  if(fx++%2){img.animate([{clipPath:`circle(0% at ${dir>0?100:0}% 50%)`,transform:'scale(1.4) rotate('+dir*6+'deg)',filter:'blur(8px) brightness(1.8)'},{clipPath:'circle(150% at 50% 50%)',transform:'none',filter:'none'}],{...t,fill:'none'});
+  if(fx++%2){img.animate([{clipPath:`circle(0% at ${dir>0?100:0}% 50%)`,transform:'scale(1.4) rotate('+dir*6+'deg)',filter:'brightness(1.5)'},{clipPath:'circle(150% at 50% 50%)',transform:'none',filter:'none'}],{...t,fill:'none'});
    const g=new Image();g.src=old;g.className='ghostpic';box.insertBefore(g,img);setTimeout(()=>g.remove(),750);return}
   for(let s=0;s<6;s++){const g=document.createElement('div');g.className='ghostpic';g.style.backgroundImage=`url("${old}")`;g.style.clipPath=`inset(0 ${(5-s)*100/6}% 0 ${s*100/6}%)`;box.appendChild(g);
    g.animate([{transform:'none',opacity:1},{transform:`translateY(${s%2?110:-110}%) rotate(${dir*(s%2?8:-8)}deg)`,opacity:.2}],{...t,delay:s*60}).onfinish=()=>g.remove()}
-  img.animate([{transform:'scale(1.3)',filter:'blur(6px)'},{transform:'none',filter:'none'}],{...t,duration:1100,fill:'none'})};
+  img.animate([{transform:'scale(1.3)',filter:'none'},{transform:'none',filter:'none'}],{...t,duration:1100,fill:'none'})};
  n.src=url;
 }
 function dots(img){const box=img.parentNode;let d=box.querySelector('.dots');if(!d){d=document.createElement('div');d.className='dots';d.innerHTML=PHOTOS[img.dataset.productIndex].map(()=>'<i></i>').join('');box.appendChild(d)}[...d.children].forEach((x,k)=>x.classList.toggle('on',k==+img.dataset.photoIndex))}
@@ -501,9 +506,10 @@ const msg=['Hello KINGSTONE, I would like to order:',...cart.map(x=>`${x.q} x ${
 window.open(`https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent(msg)}`,'_blank');$('#order').close();toast('Press send in WhatsApp to place your order')};
 cats();grid();draw();
 </script>
-<script src="three_min.js"></script>
 <script>
-(()=>{
+document.body.classList.add('no-3d');
+let asked3D=false;window.load3D=()=>{if(asked3D)return;asked3D=true;const s=document.createElement('script');s.src='three_min.js';s.onload=()=>run3D();s.onerror=()=>asked3D=false;document.body.append(s)};
+window.run3D=()=>{
 const stage=document.getElementById('stage'),label=document.getElementById('fname');
 if(!window.THREE){label.textContent='Put three_min.js in the same folder, then reload.';return}
 const PI=Math.PI,R=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -1067,7 +1073,7 @@ const z=Math.cos(a);if(z>best){best=z;if(front!==i){front=i;label.textContent=it
 xmas(dt);
 cam.position.set(0,0,60);cam.lookAt(0,0,0);R.render(world,cam)}
 requestAnimationFrame(frame);
-})();
+};
 
 document.getElementById('grid').addEventListener('click',e=>{if(!e.target.classList.contains('add'))return;
 const a=e.target.getBoundingClientRect(),b=document.getElementById('cartBtn').getBoundingClientRect(),d=document.createElement('div');
@@ -1153,7 +1159,7 @@ const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setP
 </script>
 <script src="config.js"></script>
 <script src="sheets.js?v=7"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <script>
 (()=>{const el=document.getElementById('intro'),t0=performance.now();let done=false;document.getElementById('imark').innerHTML=document.querySelector('header .logo').innerHTML;
 const leave=()=>{if(done)return;done=true;el.classList.add('go');setTimeout(()=>el.remove(),750)};
