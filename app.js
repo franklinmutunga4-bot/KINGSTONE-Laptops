@@ -274,7 +274,7 @@ if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}})
 
 // owner theme, order screens, small touches
 try{document.head.insertAdjacentHTML('beforeend',`<style>
-body.owner{background:#f4f1ea!important}body.owner .sub::before{background:#12372af2}body.owner header{background:#12372a}body.owner header .brand-name{filter:brightness(0) invert(1)}
+body.owner{background:#f4f1ea!important}body.owner .sub::before{background:#12372af2}body.owner header{background:#12372a}header .brand-name{background:none!important;animation:none!important;color:#000!important;-webkit-text-fill-color:#000}header .power-o{color:#2447f5}
 body.owner :is(#cartBtn,.add,#addInfo,[data-add],.wa,#cart){display:none!important}
 body.owner #ownerbar{background:#12372a;color:#fff;border:0}body.owner #ownerbar button{background:#fffdf8;color:#12372a}body.owner #ownerbar svg{background:#12372a;stroke:#e3bc4b}
 #ownerbar button{transition:scale .25s cubic-bezier(.32,.72,0,1)}#ownerbar button:active{scale:.95}
