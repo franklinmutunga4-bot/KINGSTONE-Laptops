@@ -70,8 +70,7 @@ const group={season:'xmas',boxing:'xmas',adha:'fitr',goodfriday:'easter'};
 const allowed=k=>k&&(((group[k]||k)=='xmas'?cfg.christmas!==false:cfg.holidays!==false&&!(cfg.holOff||[]).includes(group[k]||k)))?k:null;
 // decorations hang below the header: drawn once as a repeating picture, so nothing crosses the screen
 document.head.insertAdjacentHTML('beforeend',`<style>.lights,.flake,.snow,.offers i{display:none!important}
-#holdeco{position:absolute;left:0;right:0;top:100%;height:74px;pointer-events:none;background:repeat-x top center/200px 74px;filter:drop-shadow(0 4px 4px #0004)}#holdeco.glow::after{content:"";position:absolute;inset:0;background:var(--glow) repeat-x top center/200px 74px;animation:holglow 1.6s ease-in-out infinite alternate}@keyframes holglow{to{opacity:.2}}.sub.away>#holdeco{opacity:1!important}
-#holstop{position:fixed;right:12px;bottom:90px;z-index:22;background:#101828;color:#fff;box-shadow:0 4px 14px #0007}</style>`);
+#holdeco{position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;background:repeat-x top center/120px 44px;filter:drop-shadow(0 4px 4px #0004)}#holdeco.glow::after{content:"";position:absolute;inset:0;background:var(--glow) repeat-x top center/120px 44px;animation:holglow 1.6s ease-in-out infinite alternate}@keyframes holglow{to{opacity:.2}}.sub.away>#holdeco{opacity:1!important}</style>`);
 const svg=b=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="74" viewBox="0 0 200 74">${b}</svg>`)}")`;
 const sag=x=>{const t=(x%100)/100;return 6+36*t*(1-t)};
 function garland(){let n='';for(let x=0;x<=200;x+=2.5)for(let k=0;k<5;k++){const r=(x%200*7+k*53)%97,a=(r%2?1:-1)*(35+r%80)*Math.PI/180,l=8+r%7,y=sag(x);
@@ -84,18 +83,15 @@ const bulbs=()=>[14,40,66,88,114,142,172,190].map((x,i)=>{const c=['#ffd166','#f
 function bunting(col,bits){let p='';for(let i=0;i<8;i++){const x=i*25+4,y=sag(x+8);p+=`<path d="M${x} ${y}L${x+17} ${sag(x+17)}L${x+9} ${y+20}Z" fill="${col[i%col.length]}" stroke="#0002"/>`}
  [50,150].forEach((x,i)=>{if(!bits.length)return;p+=`<path d="M${x} ${sag(x)}V46" stroke="#999"/><text x="${x}" y="64" font-size="20" text-anchor="middle">${bits[i%bits.length]}</text>`});
  return`<path d="M0 6Q50 24 100 6T200 6" fill="none" stroke="#777" stroke-width="1.5"/>${p}`}
-function start(key,preview){clearTimeout(hide);['holdeco','holmsg','holstop'].forEach(i=>document.getElementById(i)?.remove());
+function start(key){clearTimeout(hide);['holdeco','holmsg'].forEach(i=>document.getElementById(i)?.remove());
  const xmas=['xmas','boxing','season'].includes(key);document.documentElement.classList.toggle('offseason',!xmas);if(!key)return;
  const [text,,col,bits=[]]=H[key];
- if(preview||!xmas||cfg.lights!==false){const d=document.createElement('div');d.id='holdeco';d.setAttribute('aria-hidden','true');
+ if(!xmas||cfg.lights!==false){const d=document.createElement('div');d.id='holdeco';d.setAttribute('aria-hidden','true');
   d.style.backgroundImage=svg(xmas?garland():bunting(key=='goodfriday'?['#4b3a70','#fff']:col,bits));
   if(xmas){d.className='glow';d.style.setProperty('--glow',svg(bulbs()))}document.querySelector('.sub')?.append(d)}
  document.body.insertAdjacentHTML('beforeend',`<div id="holmsg" role="status" style="--a:${col[1]||'#0c1330'};--b:${col[2]||'#2447f5'}">${text}</div>`);
  const msg=document.getElementById('holmsg');if(key=='goodfriday')msg.style.background='#2b2140';hide=setTimeout(()=>msg.style.opacity=0,9000)}
-let preview=false;
-window.previewHoliday=k=>{preview=!!k;if(!k){now=undefined;return check()}scrollTo(0,0);start(k,true);
- document.body.insertAdjacentHTML('beforeend','<button type="button" id="holstop" onclick="previewHoliday()">✕ Stop preview</button>')};
-const check=()=>{if(preview)return;const t=today(),k=new URLSearchParams(location.search).has('holiday')?t:allowed(t);if(k!==now)start(now=k)};now=undefined;check();setInterval(check,60000);const {url,key}=window.SHOP||{};if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}}).then(r=>r.ok?r.json():null).then(r=>{if(r?.[0]){cfg=r[0].data;check()}}).catch(()=>{})})();
+const check=()=>{const t=today(),k=new URLSearchParams(location.search).has('holiday')?t:allowed(t);if(k!==now)start(now=k)};now=undefined;check();setInterval(check,60000);const {url,key}=window.SHOP||{};if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}}).then(r=>r.ok?r.json():null).then(r=>{if(r?.[0]){cfg=r[0].data;check()}}).catch(()=>{})})();
 
 }catch(e){console.error("holidays",e)};
 
@@ -167,7 +163,7 @@ const show=hash=>{frame.src='admin.html?t='+Date.now()+'#'+hash;page.showModal()
 const close=()=>{page.close();if(changed)location.reload()};
 const logout=()=>{try{sessionStorage.removeItem('owner')}catch(e){}buttons()};
 page.querySelector('button').onclick=close;page.oncancel=e=>{e.preventDefault();close()};
-addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;if(e.data=='changed')changed=true;if(String(e.data).startsWith('preview:')){page.close();previewHoliday(e.data.slice(8))}if(e.data=='done'){changed=true;close()}});
+addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;if(e.data=='changed')changed=true;if(e.data=='done'){changed=true;close()}});
 addEventListener('click',e=>{const b=e.target.closest('.editbtn');if(b){e.stopPropagation();show('edit='+b.dataset.id)}},true);
 bar.onclick=e=>{const o=e.target.closest('button')?.dataset.o;if(o=='out'){logout();signOut()}else if(o=='orders')showOrders();else if(o!=null)show(o)};
 addEventListener('auth',buttons);
