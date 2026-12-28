@@ -275,7 +275,7 @@ if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}})
 // owner theme, order screens, small touches
 try{document.head.insertAdjacentHTML('beforeend',`<style>
 body.owner{background:#f4f1ea!important}body.owner .sub::before{background:#12372af2}body.owner header{background:#12372a}body.owner header .brand-name{filter:brightness(0) invert(1)}
-body.owner :is(#cartBtn,.add,#addInfo,.wa,#cart){display:none!important}
+body.owner :is(#cartBtn,.add,#addInfo,[data-add],.wa,#cart){display:none!important}
 body.owner #ownerbar{background:#12372a;color:#fff;border:0}body.owner #ownerbar button{background:#fffdf8;color:#12372a}body.owner #ownerbar svg{background:#12372a;stroke:#e3bc4b}
 #ownerbar button{transition:scale .25s cubic-bezier(.32,.72,0,1)}#ownerbar button:active{scale:.95}
 .badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#e5202e;color:#fff;font:800 12px/22px system-ui;font-style:normal;pointer-events:none}
@@ -284,7 +284,9 @@ body.owner #ownerbar{background:#12372a;color:#fff;border:0}body.owner #ownerbar
 #info .like .card{transition:scale .25s,translate .25s;animation:likein .5s cubic-bezier(.32,.72,0,1) both!important}#info .like .card:active{scale:.94}@keyframes likein{from{opacity:0;translate:0 24px}}
 #fsheet #freset{box-shadow:0 4px 14px #10182840}</style>`);
 document.getElementById('info').addEventListener('click',e=>{if(e.target.closest('[data-like]')&&!e.target.closest('[data-add]'))document.getElementById('info').animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.32,.72,0,1)'})});
-// search button while the lower header is hidden: bring the row back first
-const sb=document.getElementById('searchBtn');sb.addEventListener('click',()=>{const sub=document.querySelector('.sub');if(!sub.classList.contains('away'))return;sub.classList.remove('away');const i=document.getElementById('q');if(i.hidden){i.hidden=false}i.focus({preventScroll:true});sb.dataset.skip=1},true);
-const open=sb.onclick;sb.onclick=why=>{if(sb.dataset.skip){delete sb.dataset.skip;return}open.call(sb,why)};
+// search button while the lower header is hidden: one tap shows the row and opens the box
+let hid=false;const onSearch=e=>e.target.closest?.('#searchBtn');
+addEventListener('pointerdown',e=>{if(onSearch(e))hid=document.querySelector('.sub').classList.contains('away')},true);
+addEventListener('click',e=>{if(!onSearch(e))return;const sub=document.querySelector('.sub');if(!hid&&!sub.classList.contains('away'))return;
+ hid=false;e.stopImmediatePropagation();e.preventDefault();sub.classList.remove('away');const i=document.getElementById('q');i.getAnimations().forEach(a=>a.cancel());i.dataset.closing='';i.hidden=false;i.focus({preventScroll:true})},true);
 }catch(e){console.error(e)}

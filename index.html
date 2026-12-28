@@ -377,7 +377,7 @@ function rotateProductPhotos(){
  if(document.hidden||holding||Date.now()-touched<6000)return;
  const c=document.documentElement.classList;if(c.contains('scrolling')||c.contains('calm')||$('#more.closing'))return;
  const now=Date.now();
- document.querySelectorAll($('#more').open?'#big':'.card .pic img[data-product-index]').forEach(img=>{
+ document.querySelectorAll($('#more').open?'#big,#info .like img[data-product-index]':'.card .pic img[data-product-index]').forEach(img=>{
   const r=img.parentNode.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)return;
   if(!img.due){img.due=now+800+Math.random()*4000;return}
   if(now<img.due)return;
@@ -457,7 +457,7 @@ $('#info').innerHTML=`<h2>${n}</h2><div class="pic"><div class="ph"><img id="big
 +sect('Body and weight',`${body}, about ${kg}.`)
 +`<h3>Key specifications</h3><ul>${[['Brand',b],['Screen',sc+' inches'],['Processor',cpu],['Speed',ghz],['RAM',r],['Storage',s],['Weight',kg]].map(x=>`<li>${x[0]}: ${x[1]}</li>`).join('')}</ul>`
 +sect('Ideal for',`Best for ${who}.`)
-+`<h3>More laptops like this</h3><div class="like">${like.map(k=>`<article class="card" data-like="${k}"><div class="pic" data-like="${k}"><img src="${PHOTOS[k][0]}" alt="${P[k][1]}" loading="lazy" data-like="${k}"></div><h4>${P[k][1]}</h4><span class="price">${money(cost(k))}</span><button class="ghost" data-like="${k}">View specs</button><button data-add="${k}">Add to cart</button></article>`).join('')}</div>`;
++`<h3>More laptops like this</h3><div class="like">${like.map(k=>`<article class="card" data-like="${k}"><div class="pic" data-like="${k}"><img src="${PHOTOS[k][0]}" alt="${P[k][1]}" loading="lazy" data-like="${k}" ${PHOTOS[k].length>1?`data-product-index="${k}"`:''}></div><h4>${P[k][1]}</h4><span class="price">${money(cost(k))}</span><button class="ghost" data-like="${k}">View specs</button><button data-add="${k}">Add to cart</button></article>`).join('')}</div>`;
 $('#addInfo').onclick=()=>{$('#more').close();addToCart(i,r,s)};if(!$('#more').open)$('#more').showModal();$('#more').scrollTop=0}
 function draw(){
 $('#count').textContent=cart.reduce((a,x)=>a+x.q,0);
@@ -1154,8 +1154,8 @@ document.addEventListener('close',e=>{if(e.target.id=='ownerpage')waiting.splice
 const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setProperty('--top',header.getBoundingClientRect().height+'px');header.style.setProperty('--subh',sb.offsetHeight+'px')});ro.observe(header,{box:'border-box'});ro.observe(sb)})();
 </script>
 <script src="config.js"></script>
-<script src="sheets.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="sheets.js?v=6"></script>
+<script src="app.js?v=6"></script>
 <script>
 (()=>{const el=document.getElementById('intro'),t0=performance.now();let done=false;document.getElementById('imark').innerHTML=document.querySelector('header .logo').innerHTML;
 const leave=()=>{if(done)return;done=true;el.classList.add('go');setTimeout(()=>el.remove(),750)};
