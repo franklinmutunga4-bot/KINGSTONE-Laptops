@@ -63,30 +63,32 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 html.offseason :is(.lights,.flake,.snow,.offers i){display:none!important}
 #hol{position:fixed;inset:0;pointer-events:none;z-index:20}#holmsg{position:fixed;left:50%;bottom:22px;z-index:21;translate:-50% 0;max-width:70vw;padding:12px 22px;border-radius:99px;text-align:center;color:#fff;font:800 17px 'Bricolage Grotesque',sans-serif;background:linear-gradient(110deg,var(--a),var(--b),var(--a));background-size:200%;box-shadow:0 10px 30px #0006,inset 0 0 0 2px #fff6;animation:holin .8s cubic-bezier(.3,1.5,.5,1),holflow 3s linear infinite;pointer-events:none;transition:opacity .6s}
 @keyframes holin{from{translate:-50% 120px;scale:.6}}@keyframes holflow{to{background-position:200%}}
+#holfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20}#holfall i{position:absolute;top:-40px;font-style:normal;will-change:transform;animation:holfall linear infinite}#holfall.up i{animation-direction:reverse}@keyframes holfall{to{transform:translate3d(30px,110vh,0)}}html:has(dialog[open]) #holfall i{animation-play-state:paused}
 #holflags{position:fixed;left:0;right:0;top:0;height:18px;z-index:20;pointer-events:none;display:flex}#holflags i{flex:1;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);animation:sway 2s ease-in-out infinite alternate}@keyframes sway{to{transform:scaleY(.7)}}</style>`);
 let now,raf,hide,cfg=window.load?.('look',null)||{};
 // owner's switches from Admin > Shop display
 const group={season:'xmas',boxing:'xmas',adha:'fitr',goodfriday:'easter'};
-const allowed=k=>k&&((group[k]||k)=='xmas'||cfg.holidays!==false&&!(cfg.holOff||[]).includes(group[k]||k))?k:null;
-function start(key){cancelAnimationFrame(raf);clearTimeout(hide);['hol','holmsg','holflags'].forEach(i=>document.getElementById(i)?.remove());
+const allowed=k=>k&&(((group[k]||k)=='xmas'?cfg.christmas!==false:cfg.holidays!==false&&!(cfg.holOff||[]).includes(group[k]||k)))?k:null;
+function start(key){cancelAnimationFrame(raf);clearTimeout(hide);['hol','holfall','holmsg','holflags'].forEach(i=>document.getElementById(i)?.remove());
  document.documentElement.classList.toggle('offseason',!['xmas','boxing','season'].includes(key));if(!key)return;
  const [text,kind,col,bits=[]]=H[key];
  document.body.insertAdjacentHTML('beforeend',`<canvas id="hol" aria-hidden="true"></canvas><div id="holflags" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="--c:${col[i%col.length]};animation-delay:${i*.1}s"></i>`).join('')}</div><div id="holmsg" role="status" style="--a:${col[1]||'#0c1330'};--b:${col[2]||'#2447f5'}">${text}</div>`);
  const msg=document.getElementById('holmsg');if(key=='goodfriday'){msg.style.background='#2b2140';document.getElementById('holflags').remove()}
  hide=setTimeout(()=>msg.style.opacity=0,9000);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const c=document.getElementById('hol'),x=c.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
- const size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener('resize',size);
- const piece=(anywhere)=>({t:pick(bits),x:rnd(0,innerWidth),y:anywhere?rnd(0,innerHeight):kind=='rise'?innerHeight+30:-30,s:rnd(14,28),v:rnd(30,75),a:rnd(0,7)});
- const float=bits.length?Array.from({length:kind=='fire'?7:22},()=>piece(true)):[];let sparks=[],last=0,next=0;
- const art={},sprite=t=>art[t]||(art[t]=(()=>{const o=document.createElement('canvas');o.width=o.height=40;const g=o.getContext('2d');g.font='28px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,20,21);return o})());
+ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+ // falling and rising pieces: moved by CSS on the graphics chip, no redraw loop
+ const snowOff=['xmas','boxing','season'].includes(key)&&cfg.snow===false;
+ if(bits.length&&!snowOff)document.body.insertAdjacentHTML('beforeend',`<div id="holfall" class="${kind=='rise'?'up':''}" aria-hidden="true">${Array.from({length:kind=='fire'?6:12},()=>{const d=rnd(10,20);return`<i style="left:${rnd(0,95)}%;font-size:${rnd(14,26)}px;animation-duration:${d}s;animation-delay:-${rnd(0,d)}s">${pick(bits)}</i>`}).join('')}</div>`);
+ const c=document.getElementById('hol');if(kind!='fire'){c.remove();return}
+ // only fireworks still need a canvas
+ const x=c.getContext('2d'),size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener('resize',size);
+ let sparks=[],last=0,next=0;
  const loop=t=>{raf=requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);if(t-last<30||document.querySelector('dialog[open]'))return;last=t;
-  // fade old frames to leave glowing trails
-  x.globalCompositeOperation='destination-out';x.fillStyle=kind=='fire'?'#0000003a':'#000';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';
-  if(kind=='fire'){if(t>next){next=t+rnd(450,1100);const px=rnd(.15,.85)*c.width,py=rnd(.12,.55)*c.height,k=pick(col),k2=pick(col);
-     for(let i=0;i<64;i++){const a=i/64*6.283,v=i%2?rnd(150,190):rnd(60,110);sparks.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1.4,k:i%2?k:k2})}}
-   sparks=sparks.filter(p=>(p.l-=dt)>0);for(const p of sparks){p.dx*=.97;p.dy=p.dy*.97+90*dt;p.x+=p.dx*dt;p.y+=p.dy*dt;x.globalAlpha=Math.min(1,p.l);x.fillStyle=p.k;x.beginPath();x.arc(p.x,p.y,2.6,0,6.3);x.fill()}x.globalAlpha=1}
-  float.forEach((p,i)=>{p.a+=dt;p.y+=(kind=='rise'?-1:1)*p.v*dt;if(p.y>c.height+40||p.y<-40)float[i]=piece();x.drawImage(sprite(p.t),p.x+Math.sin(p.a*1.3)*22,p.y,p.s*1.4,p.s*1.4)})};
+  x.globalCompositeOperation='destination-out';x.fillStyle='#0000003a';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';
+  if(t>next){next=t+rnd(700,1400);const px=rnd(.15,.85)*c.width,py=rnd(.12,.55)*c.height,k=pick(col),k2=pick(col);
+   for(let i=0;i<40;i++){const a=i/40*6.283,v=i%2?rnd(150,190):rnd(60,110);sparks.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,l:1.4,k:i%2?k:k2})}}
+  sparks=sparks.filter(p=>(p.l-=dt)>0);for(const p of sparks){p.dx*=.97;p.dy=p.dy*.97+90*dt;p.x+=p.dx*dt;p.y+=p.dy*dt;x.globalAlpha=Math.min(1,p.l);x.fillStyle=p.k;x.fillRect(p.x-2,p.y-2,5,5)}x.globalAlpha=1};
  raf=requestAnimationFrame(loop)}
 const check=()=>{const t=today(),k=new URLSearchParams(location.search).has('holiday')?t:allowed(t);if(k!==now)start(now=k)};now=undefined;check();setInterval(check,60000);const {url,key}=window.SHOP||{};if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}}).then(r=>r.ok?r.json():null).then(r=>{if(r?.[0]){cfg=r[0].data;check()}}).catch(()=>{})})();
 
@@ -250,7 +252,7 @@ const left=n=>window.STOCK?.[n],tags=()=>document.querySelectorAll('#grid .card,
 addEventListener('click',e=>{const b=e.target.closest('.add,[data-add],#addInfo,[data-d="1"]');if(!b)return;const n=b.dataset.d?cart[b.dataset.i]?.n:P[b.dataset.add??(b.id=='addInfo'?$('#big').dataset.productIndex:b.closest('.card').dataset.i)]?.[1],s=left(n);
 if(s!=null&&cart.filter(c=>c.n==n).reduce((a,c)=>a+c.q,0)>=s){e.stopImmediatePropagation();toast(+s?'Only '+s+' left':'Out of stock')}},true);
 // owner's display settings
-const apply=c=>{if(!c)return;Object.entries({'no-3d':'hero3d','no-xmas':'xmas','no-snow':'snow','no-lights':'lights','no-alerts':'alerts','no-offers':'offers'}).forEach(([k,v])=>B.classList.toggle(k,v=='hero3d'?c[v]!==true:c[v]===false));
+const apply=c=>{if(!c)return;Object.entries({'no-3d':'hero3d','no-xmas':'xmas','no-snow':'snow','no-lights':'lights','no-alerts':'alerts','no-offers':'offers'}).forEach(([k,v])=>B.classList.toggle(k,v=='hero3d'?c[v]!==true:c[v]===false||(c.christmas===false&&['xmas','snow','lights'].includes(v))));
 const o=$('#offers');if(c.head!=null)o.querySelector('h2').textContent=c.head;if(c.sub!=null)o.querySelector('h2+p').textContent=c.sub;
 if(c.deals)o.querySelector('.deals').replaceChildren(...c.deals.map(d=>{const a=document.createElement('article');[['span',d.i],['h3',d.t],['p',d.d]].forEach(([g,v])=>{const el=document.createElement(g);el.textContent=v;a.append(el)});return a}))};
 apply(load('look',null));const {url,key}=window.SHOP||{};
