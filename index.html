@@ -1154,8 +1154,8 @@ document.addEventListener('close',e=>{if(e.target.id=='ownerpage')waiting.splice
 const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setProperty('--top',header.getBoundingClientRect().height+'px');header.style.setProperty('--subh',sb.offsetHeight+'px')});ro.observe(header,{box:'border-box'});ro.observe(sb)})();
 </script>
 <script src="config.js"></script>
-<script src="sheets.js"></script>
-<script src="app.js?v=4"></script>
+<script src="sheets.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script>
 (()=>{const el=document.getElementById('intro'),t0=performance.now();let done=false;document.getElementById('imark').innerHTML=document.querySelector('header .logo').innerHTML;
 const leave=()=>{if(done)return;done=true;el.classList.add('go');setTimeout(()=>el.remove(),750)};

@@ -159,7 +159,8 @@ const bar=document.getElementById('ownerbar'),page=document.getElementById('owne
 function buttons(){grid.querySelectorAll('.editbtn').forEach(b=>b.remove());bar.hidden=!get();document.body.classList.toggle('owner',!!get());if(!get())return;
  grid.querySelectorAll('.card').forEach(c=>{const id=P[c.dataset.i]?.[2];if(/^\d+$/.test(id))c.insertAdjacentHTML('beforeend',`<button type="button" class="editbtn" data-id="${id}">✎ Edit</button>`)})}
 new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.matches?.('.card'))))buttons()}).observe(grid,{childList:true});
-const show=hash=>{frame.src='admin.html?t='+Date.now()+'#'+hash;page.showModal()};
+let opened=0;page.addEventListener('close',()=>frame.src='about:blank');page.querySelector('button').insertAdjacentHTML('afterend','<button type="button" id="reframe">↻ Reload</button>');document.getElementById('reframe').onclick=()=>frame.src=frame.src.replace(/n=\d+/,'n='+(++opened));
+const show=hash=>{frame.src='admin.html?v=5&n='+(++opened)+'#'+hash;page.showModal()};
 const close=()=>{page.close();if(changed)location.reload()};
 const logout=()=>{try{sessionStorage.removeItem('owner')}catch(e){}buttons()};
 page.querySelector('button').onclick=close;page.oncancel=e=>{e.preventDefault();close()};
@@ -195,11 +196,20 @@ q('#form').onsubmit=async e=>{e.preventDefault();q('#fgo').disabled=true;q('#fer
 // account and order history
 document.body.insertAdjacentHTML('beforeend','<dialog id="acct" style="width:min(560px,96vw);max-height:90vh;overflow:auto"><h2 id="atitle"></h2><div id="orders"></div><button class="ghost" onclick="acct.close()">Close</button> <button id="bye">Log out</button></dialog>');
 q('#bye').onclick=()=>signOut();
-window.showOrders=async()=>{q('#atitle').textContent=me.admin?'All orders':'My orders';q('#orders').textContent='Loading…';q('#acct').showModal();
+window.showOrders=async(tab='Pending')=>{const box=q('#orders');q('#atitle').textContent=me.admin?'Orders':'My orders';box.textContent='Loading…';if(!q('#acct').open)q('#acct').showModal();
  try{const t=await fresh();if(!t)return q('#acct').close();const list=await api('/rest/v1/orders?select=*&order=id.desc&limit=100',null,null,t);
- setTimeout(()=>window.enhance?.());q('#orders').innerHTML=list.map(o=>`<div style="border-bottom:1px solid #0002;padding:10px 0"><b>Order #${o.id}</b> · ${new Date(o.created_at).toLocaleDateString()}<br>${o.items.map(x=>`${+x.q} × ${esc(x.n)} (${esc(x.r)}, ${esc(x.s)})`).join('<br>')}<br><b>${money(o.total)}</b> · ${esc(o.area)}${o.address?', '+esc(o.address):''}${me.admin?`<br>${esc(o.name)} · ${esc(o.phone)}<br><select data-id="${o.id}">${['Pending','Confirmed','Delivered','Cancelled'].map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select>`:` · ${esc(o.status)}`}</div>`).join('')||'<p>No orders yet.</p>'}
- catch(x){q('#orders').textContent=x.message}};
-q('#orders').onchange=async e=>{try{await api('/rest/v1/orders?id=eq.'+e.target.dataset.id,{status:e.target.value},'PATCH',await fresh());toast('Status updated')}catch(x){toast(x.message)}};
+ const when=o=>new Date(o.created_at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}),items=o=>o.items.map(x=>`<div class="oline">${+x.q} × ${esc(x.n)}<small>${esc(x.r)}, ${esc(x.s)}</small></div>`).join(''),slide=()=>box.animate([{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.32,.72,0,1)'});
+ if(!me.admin){box.innerHTML=list.map(o=>`<div class="ocard"><b>Order #${o.id}</b> · ${esc(o.status)}<br><small>${when(o)}</small>${items(o)}<b>${money(o.total)}</b></div>`).join('')||'<p>No orders yet.</p>';return}
+ const names={Pending:'New',Confirmed:'To deliver',Delivered:'Delivered',Cancelled:'Cancelled'},draw=()=>{const l=list.filter(o=>o.status==tab);
+  box.innerHTML=`<div class="otabs">${Object.entries(names).map(([k,v])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${v} (${list.filter(o=>o.status==k).length})</button>`).join('')}</div>`+(l.map(o=>`<button class="ocard" data-open="${o.id}"><b>${esc(o.name)}</b><small>${esc(o.area)} · ${when(o)}</small><b>${money(o.total)} ›</b></button>`).join('')||'<p>Nothing here.</p>');slide()};
+ const open=o=>{const ph=String(o.phone).replace(/\D/g,'').replace(/^0/,'254'),to=(s,l)=>`<button data-set="${s}" data-id="${o.id}">${l}</button>`;
+  box.innerHTML=`<button data-back>‹ All orders</button><div class="ocard"><b>${esc(o.name)}</b><small>Order #${o.id} · ${when(o)}</small><p>📍 ${esc(o.area)}${o.address?', '+esc(o.address):''}</p>${items(o)}<p><b>Total ${money(o.total)}</b> · ${esc(o.payment)}</p></div><div class="oact"><a href="tel:${esc(o.phone)}">Call</a><a target="_blank" href="https://wa.me/${ph}">WhatsApp</a><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((o.address||'')+' '+o.area+' Kenya')}">Map</a></div><div class="oact">${o.status=='Pending'?to('Confirmed','Confirm order')+to('Cancelled','Cancel order'):o.status=='Confirmed'?to('Delivered','Mark delivered')+to('Cancelled','Cancel order'):to('Pending','Move back to New')}</div>`;slide()};
+ box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.tab){tab=d.tab;draw()}else if(d.open)open(list.find(o=>o.id==d.open));else if('back'in d)draw();else if(d.set){b.disabled=true;try{await api('/rest/v1/orders?id=eq.'+d.id,{status:d.set},'PATCH',await fresh());list.find(o=>o.id==d.id).status=d.set;toast('Order updated');draw();badge()}catch(x){b.disabled=false;toast(x.message)}}};
+ draw()}catch(x){box.textContent=x.message}};
+// red number: orders waiting to be confirmed
+async function badge(){let n=0;if(me?.admin)try{n=(await api('/rest/v1/orders?select=id&status=eq.Pending',null,null,await fresh())).length}catch(e){return}
+ for(const el of [q('#userBtn'),q('#ownerbar [data-o=orders]')]){if(!el)continue;el.querySelector('.badge')?.remove();if(n){el.style.position='relative';el.insertAdjacentHTML('beforeend',`<i class="badge">${n>99?'99+':n}</i>`)}}}
+setInterval(()=>document.hidden||badge(),30000);addEventListener('auth',badge);setTimeout(badge,1500);
 q('#userBtn').onclick=()=>me?showOrders():q('#login').showModal();
 // record the order once the WhatsApp message has been opened
 q('#oform').addEventListener('submit',async()=>{if(q('#order').open)return;const area=q('#area').value,row={name:q('#oname').value.trim(),phone:q('#phone').value.trim(),area,payment:q('#pay').value,address:q('#addr').value.trim(),items:cart.map(({n,r,s,q,price})=>({n,r,s,q,price})),total:sum()+FEES[area]};
@@ -261,3 +271,20 @@ if(url)fetch(url+'/rest/v1/settings?select=data&id=eq.1',{headers:{apikey:key}})
 
 }catch(e){console.error("upgrade",e)};
 
+
+// owner theme, order screens, small touches
+try{document.head.insertAdjacentHTML('beforeend',`<style>
+body.owner{background:#f4f1ea!important}body.owner .sub::before{background:#12372af2}body.owner header{background:#12372a}body.owner header .brand-name{filter:brightness(0) invert(1)}
+body.owner :is(#cartBtn,.add,#addInfo,.wa,#cart){display:none!important}
+body.owner #ownerbar{background:#12372a;color:#fff;border:0}body.owner #ownerbar button{background:#fffdf8;color:#12372a}body.owner #ownerbar svg{background:#12372a;stroke:#e3bc4b}
+#ownerbar button{transition:scale .25s cubic-bezier(.32,.72,0,1)}#ownerbar button:active{scale:.95}
+.badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#e5202e;color:#fff;font:800 12px/22px system-ui;font-style:normal;pointer-events:none}
+.ocard{display:grid;gap:4px;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:16px;background:#f6f7f9;color:#101828}.oline{padding:6px 0;border-top:1px solid #0001}.oline small{display:block}
+.otabs,.oact{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.otabs button{padding:8px 11px;font-size:13px;background:#eef0f4;color:#101828}.otabs .on{background:#12372a;color:#fff}.oact>*{flex:1;text-align:center;padding:12px;border-radius:99px;background:#12372a;color:#fff;text-decoration:none;font-weight:700}
+#info .like .card{transition:scale .25s,translate .25s;animation:likein .5s cubic-bezier(.32,.72,0,1) both!important}#info .like .card:active{scale:.94}@keyframes likein{from{opacity:0;translate:0 24px}}
+#fsheet #freset{box-shadow:0 4px 14px #10182840}</style>`);
+document.getElementById('info').addEventListener('click',e=>{if(e.target.closest('[data-like]')&&!e.target.closest('[data-add]'))document.getElementById('info').animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.32,.72,0,1)'})});
+// search button while the lower header is hidden: bring the row back first
+const sb=document.getElementById('searchBtn');sb.addEventListener('click',()=>{const sub=document.querySelector('.sub');if(!sub.classList.contains('away'))return;sub.classList.remove('away');const i=document.getElementById('q');if(i.hidden){i.hidden=false}i.focus({preventScroll:true});sb.dataset.skip=1},true);
+const open=sb.onclick;sb.onclick=why=>{if(sb.dataset.skip){delete sb.dataset.skip;return}open.call(sb,why)};
+}catch(e){console.error(e)}

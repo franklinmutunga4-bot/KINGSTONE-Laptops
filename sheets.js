@@ -21,3 +21,12 @@ addEventListener('touchmove',swipe,{passive:false,capture:true});addEventListene
 let x=0;addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
 addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x;if(cart()&&dx>80&&dx>Math.abs(t.clientY-y)*1.5)cart().classList.remove('open')},{passive:true});
 })();
+
+// iPhone-style grab bar on bottom sheets: drag it down to close
+(()=>{document.head.insertAdjacentHTML('beforeend','<style>.grab{position:sticky;top:0;z-index:9;flex:none;grid-column:1/-1;width:100%;height:22px;touch-action:none;cursor:grab}.grab::after{content:"";display:block;width:44px;height:5px;margin:9px auto;border-radius:9px;background:#10182866}</style>');
+const add=d=>{if(!d.open||d.querySelector(':scope>.grab'))return;const g=document.createElement('div');g.className='grab';d.prepend(g);let y=null,dy=0;
+ g.onpointerdown=e=>{y=e.clientY;dy=0;g.setPointerCapture(e.pointerId);d.style.transition='none'};
+ g.onpointermove=e=>{if(y==null)return;dy=Math.max(0,e.clientY-y);d.style.translate='0 '+dy+'px'};
+ g.onpointerup=g.onpointercancel=()=>{y=null;d.style.transition='';d.style.translate='';if(dy>90)d.close()}};
+const watch=()=>['more','fsheet','acct','sheet','order'].forEach(id=>{const d=document.getElementById(id);if(d&&!d.dataset.grab){d.dataset.grab=1;new MutationObserver(()=>add(d)).observe(d,{attributes:true,childList:true})}});
+addEventListener('load',watch);setTimeout(watch,500)})();
