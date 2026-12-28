@@ -467,13 +467,10 @@ $('#uname').textContent=user;$('#userBtn').setAttribute('aria-label',user?'Log o
 const price=c=>cost(c.dataset.i)+extra(c.dataset.i,c.querySelector('.ram').value,c.querySelector('.ssd').value);
 const toShop=()=>scrollTo({top:shopY(),behavior:'smooth'});
 $('#cats').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;cats();grid();toShop()}};
-$('#searchBtn').onclick=why=>{const q=$('#q'),sub=$('.sub'),opening=q.hidden||q.dataset.closing==='1',ease='cubic-bezier(.32,.72,0,1)',t={duration:240,easing:ease};
-q.getAnimations().forEach(a=>a.cancel());
-// layout changes once; only movement and fade are animated, which phones draw cheaply
-const slide=change=>{const y=sub.getBoundingClientRect().top;change();const d=y-sub.getBoundingClientRect().top;if(d)sub.animate([{transform:`translateY(${d}px)`},{transform:'none'}],t)};
-const away={opacity:0,transform:'translateY(-10px) scale(.94)'},here={opacity:1,transform:'none'};
-if(opening){q.dataset.closing='';slide(()=>q.hidden=false);q.animate([away,here],t).onfinish=()=>{q.focus({preventScroll:true});if(scrollY<shopY())toShop()}}
-else{q.dataset.closing='1';q.blur();q.animate([here,away],{...t,duration:180,fill:'forwards'}).onfinish=e=>{q.dataset.closing='';slide(()=>q.hidden=true);e.target.cancel();if(q.value&&why!=='scroll'){q.value='';grid()}}}};
+// Search: one tap opens the box, even when the lower header is hidden. The next tap, or a swipe, closes it.
+$('#searchBtn').onclick=why=>{const q=$('#q'),sub=$('.sub');
+if(why!=='scroll'&&(q.hidden||sub.classList.contains('away'))){sub.classList.remove('away');q.hidden=false;q.focus({preventScroll:true});if(scrollY<shopY())toShop()}
+else{q.blur();q.hidden=true;if(q.value&&why!=='scroll'){q.value='';grid()}}};
 $('#filterBtn').onclick=()=>$('#filters').hidden=!$('#filters').hidden;
 $('#max').oninput=$('#screen').onchange=grid;
 $('#info').onclick=e=>{const {like,add}=e.target.closest('[data-like],[data-add]')?.dataset||{};if(add)return addToCart(+add,defR(+add),defS(+add));if(like)return details(+like,defR(+like),defS(+like));const u=e.target.dataset.src;if(u)showPhoto($('#big'),PHOTOS[$('#big').dataset.productIndex].indexOf(u))};
@@ -1095,7 +1092,6 @@ addEventListener('scroll',()=>{document.documentElement.classList.add('scrolling
  if(d*travel<0)travel=0;travel+=d;
  const busy=!$('q').hidden||$('q').value||!$('filters').hidden;
  if(y<80||busy||travel<-12)show();else if(travel>40)h.classList.add('away')},{passive:true});
-$('searchBtn').addEventListener('click',show);
 h.addEventListener('focusin',show);
 h.classList.add('arrive');
 })();
@@ -1154,8 +1150,8 @@ document.addEventListener('close',e=>{if(e.target.id=='ownerpage')waiting.splice
 const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setProperty('--top',header.getBoundingClientRect().height+'px');header.style.setProperty('--subh',sb.offsetHeight+'px')});ro.observe(header,{box:'border-box'});ro.observe(sb)})();
 </script>
 <script src="config.js"></script>
-<script src="sheets.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="sheets.js?v=7"></script>
+<script src="app.js?v=7"></script>
 <script>
 (()=>{const el=document.getElementById('intro'),t0=performance.now();let done=false;document.getElementById('imark').innerHTML=document.querySelector('header .logo').innerHTML;
 const leave=()=>{if(done)return;done=true;el.classList.add('go');setTimeout(()=>el.remove(),750)};

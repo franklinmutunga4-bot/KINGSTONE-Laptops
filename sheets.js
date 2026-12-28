@@ -23,10 +23,10 @@ addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x;if(ca
 })();
 
 // iPhone-style grab bar on bottom sheets: drag it down to close
-(()=>{document.head.insertAdjacentHTML('beforeend','<style>.grab{position:sticky;top:0;z-index:9;flex:none;grid-column:1/-1;width:100%;height:22px;touch-action:none;cursor:grab}.grab::after{content:"";display:block;width:72px;height:5px;margin:9px auto;border-radius:9px;background:#000}</style>');
+(()=>{document.head.insertAdjacentHTML('beforeend','<style>.grab{position:sticky;top:0;z-index:9;flex:none;grid-column:1/-1;width:100%;height:52px;margin-bottom:-24px;touch-action:none;cursor:grab}.grab::after{content:"";display:block;width:72px;height:5px;margin:9px auto;border-radius:9px;background:#000}</style>');
 const add=d=>{if(!d.open||d.querySelector(':scope>.grab'))return;const g=document.createElement('div');g.className='grab';d.prepend(g);let y=null,dy=0;
  g.onpointerdown=e=>{y=e.clientY;dy=0;g.setPointerCapture(e.pointerId);d.style.transition='none'};
  g.onpointermove=e=>{if(y==null)return;dy=Math.max(0,e.clientY-y);d.style.translate='0 '+dy+'px'};
- g.onpointerup=g.onpointercancel=()=>{y=null;d.style.transition='';d.style.translate='';if(dy>90)d.close()}};
+ g.onpointerup=g.onpointercancel=()=>{y=null;d.style.transition='';d.style.translate='';if(dy>60)d.close()}};
 const watch=()=>['fsheet','acct','sheet','order'].forEach(id=>{const d=document.getElementById(id);if(d&&!d.dataset.grab){d.dataset.grab=1;new MutationObserver(()=>add(d)).observe(d,{attributes:true,childList:true})}});
 addEventListener('load',watch);setTimeout(watch,500)})();

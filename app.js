@@ -284,9 +284,4 @@ body.owner #ownerbar{background:#12372a;color:#fff;border:0}body.owner #ownerbar
 #info .like .card{transition:scale .25s,translate .25s;animation:likein .5s cubic-bezier(.32,.72,0,1) both!important}#info .like .card:active{scale:.94}@keyframes likein{from{opacity:0;translate:0 24px}}
 #fsheet #freset{box-shadow:0 4px 14px #10182840}</style>`);
 document.getElementById('info').addEventListener('click',e=>{if(e.target.closest('[data-like]')&&!e.target.closest('[data-add]'))document.getElementById('info').animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.32,.72,0,1)'})});
-// search button while the lower header is hidden: one tap shows the row and opens the box
-let hid=false;const onSearch=e=>e.target.closest?.('#searchBtn');
-addEventListener('pointerdown',e=>{if(onSearch(e))hid=document.querySelector('.sub').classList.contains('away')},true);
-addEventListener('click',e=>{if(!onSearch(e))return;const sub=document.querySelector('.sub');if(!hid&&!sub.classList.contains('away'))return;
- hid=false;e.stopImmediatePropagation();e.preventDefault();sub.classList.remove('away');const i=document.getElementById('q');i.getAnimations().forEach(a=>a.cancel());i.dataset.closing='';i.hidden=false;i.focus({preventScroll:true})},true);
 }catch(e){console.error(e)}
