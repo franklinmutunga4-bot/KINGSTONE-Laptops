@@ -268,6 +268,7 @@ body:has(.sub.away) header::before{height:100%}
 #max::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:6px solid #2447f5;box-shadow:0 3px 10px #0c133055}
 #max::-moz-range-track{height:8px;border-radius:9px;background:#e3e7ee}#max::-moz-range-progress{height:8px;border-radius:9px;background:#2447f5}
 .card.nopc .opts,.card.nopc .spec{display:none!important}
+.card{content-visibility:auto;contain-intrinsic-size:auto 420px}.help,.offers,body>footer{content-visibility:auto;contain-intrinsic-size:auto 600px}
 </style>
 </head>
 <body id="top">
@@ -507,7 +508,7 @@ cats();grid();draw();
 const stage=document.getElementById('stage'),label=document.getElementById('fname');
 if(!window.THREE){label.textContent='Put three_min.js in the same folder, then reload.';return}
 const PI=Math.PI,R=new THREE.WebGLRenderer({antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
+R.setPixelRatio(Math.min(Math.min(devicePixelRatio,1.5),1.5));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
 stage.appendChild(R.domElement);
 const world=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,1,200);
 const room=new THREE.Scene();
@@ -1167,6 +1168,7 @@ const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setP
 <script src="filters.js"></script>
 <script src="sheets.js"></script>
 <script src="holidays.js"></script>
+<script src="posters.js"></script>
 <script src="load.js"></script>
 <script src="owner.js"></script>
 <script src="account.js"></script>
