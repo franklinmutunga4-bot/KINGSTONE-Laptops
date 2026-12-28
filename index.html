@@ -258,6 +258,8 @@ header .bar button,.sub nav.bar button{box-shadow:0 4px 10px #0c133040,0 1px 2px
 header{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 header::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:calc(100% + var(--subh,70px));background:#ffffff99;-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);box-shadow:0 10px 24px #0c13301f;pointer-events:none}
 body:has(.sub.away) header::before{height:100%}
+/* the hidden row slides up over the header: it must not catch taps meant for the buttons there */
+.sub.away,.sub.away *{pointer-events:none!important}
 .sub{z-index:9!important}.sub::before{display:none}
 .sub #filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:60vh;overflow:auto;overscroll-behavior:contain}.sub #filters[hidden]{display:none}
 #filters label,#filters fieldset{background:#fff;border:1px solid #e3e7ee;border-radius:16px;padding:10px 12px;margin:0;min-width:0!important;font-weight:600}
@@ -469,7 +471,7 @@ const toShop=()=>scrollTo({top:shopY(),behavior:'smooth'});
 $('#cats').onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;cats();grid();toShop()}};
 // Search: one tap opens the box, even when the lower header is hidden. The next tap, or a swipe, closes it.
 $('#searchBtn').onclick=why=>{const q=$('#q'),sub=$('.sub');
-if(why!=='scroll'&&(q.hidden||sub.classList.contains('away'))){sub.classList.remove('away');q.hidden=false;q.focus({preventScroll:true});if(scrollY<shopY())toShop()}
+if(why!=='scroll'&&(q.hidden||sub.classList.contains('away'))){sub.classList.remove('away');q.hidden=false;q.animate([{opacity:0,transform:'translateY(-10px) scale(.94)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.32,.72,0,1)'});q.focus({preventScroll:true});if(scrollY<shopY())toShop()}
 else{q.blur();q.hidden=true;if(q.value&&why!=='scroll'){q.value='';grid()}}};
 $('#filterBtn').onclick=()=>$('#filters').hidden=!$('#filters').hidden;
 $('#max').oninput=$('#screen').onchange=grid;
@@ -1151,7 +1153,7 @@ const sb=document.querySelector('.sub'),ro=new ResizeObserver(()=>{sb.style.setP
 </script>
 <script src="config.js"></script>
 <script src="sheets.js?v=7"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=10"></script>
 <script>
 (()=>{const el=document.getElementById('intro'),t0=performance.now();let done=false;document.getElementById('imark').innerHTML=document.querySelector('header .logo').innerHTML;
 const leave=()=>{if(done)return;done=true;el.classList.add('go');setTimeout(()=>el.remove(),750)};
